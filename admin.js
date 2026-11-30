@@ -1138,28 +1138,86 @@
   });
 
   /* ------------------------------------------------------------------------
-     Sidebar Navigation & Preview Controls
+     Sidebar Navigation, Mobile Drawer & Live Preview Controls
      ------------------------------------------------------------------------ */
+  function setSidebarOpen(open) {
+    $("#studioSidebar").classList.toggle("is-open", open);
+    const backdrop = $("#sidebarBackdrop");
+    if (backdrop) backdrop.classList.toggle("hidden", !open);
+  }
+
+  function setMobilePreviewOpen(open) {
+    const preview = $("#studioPreview");
+    preview.classList.toggle("is-mobile-overlay", open);
+    if (open) {
+      pushLivePreview();
+      setSidebarOpen(false);
+    }
+    $$(".mbar-btn").forEach((b) => {
+      if (b.getAttribute("data-mbar") === "preview") {
+        b.classList.toggle("active", open);
+      }
+    });
+  }
+
+  function activateTab(tab, scrollTarget) {
+    $$(".nav-item").forEach((b) => {
+      b.classList.toggle("active", b.getAttribute("data-tab") === tab);
+    });
+    $$(".editor-panel").forEach((p) => {
+      p.classList.toggle("active", p.getAttribute("data-panel") === tab);
+    });
+
+    setSidebarOpen(false);
+    setMobilePreviewOpen(false);
+
+    // Highlight mobile bottom bar state
+    $$(".mbar-btn").forEach((b) => {
+      const m = b.getAttribute("data-mbar");
+      if (m === "photos") b.classList.toggle("active", tab === "photos" || tab === "gallery");
+      else if (m === "menu") b.classList.toggle("active", tab !== "photos" && tab !== "gallery");
+    });
+
+    if (tab === "gallery") refreshUploads();
+    if (scrollTarget) scrollPreviewTo(scrollTarget);
+    $("#studioEditor").scrollTo({ top: 0, behavior: "smooth" });
+  }
+
   $$(".nav-item").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const tab = btn.getAttribute("data-tab");
-      const scrollTarget = btn.getAttribute("data-scroll");
-
-      $$(".nav-item").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-
-      $$(".editor-panel").forEach((p) => {
-        p.classList.toggle("active", p.getAttribute("data-panel") === tab);
-      });
-
-      $("#studioSidebar").classList.remove("is-open");
-      if (tab === "gallery") refreshUploads();
-      if (scrollTarget) scrollPreviewTo(scrollTarget);
+      activateTab(btn.getAttribute("data-tab"), btn.getAttribute("data-scroll"));
     });
   });
 
   $("#mobileMenuBtn").addEventListener("click", () => {
-    $("#studioSidebar").classList.toggle("is-open");
+    setSidebarOpen(!$("#studioSidebar").classList.contains("is-open"));
+  });
+
+  const closeSidebarBtn = $("#closeSidebarBtn");
+  if (closeSidebarBtn) closeSidebarBtn.addEventListener("click", () => setSidebarOpen(false));
+  const sidebarBackdrop = $("#sidebarBackdrop");
+  if (sidebarBackdrop) sidebarBackdrop.addEventListener("click", () => setSidebarOpen(false));
+
+  const mobileClosePreviewBtn = $("#mobileClosePreviewBtn");
+  if (mobileClosePreviewBtn) {
+    mobileClosePreviewBtn.addEventListener("click", () => setMobilePreviewOpen(false));
+  }
+
+  $$(".mbar-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const action = btn.getAttribute("data-mbar");
+      if (action === "photos") {
+        activateTab("photos", "#top");
+      } else if (action === "menu") {
+        setMobilePreviewOpen(false);
+        setSidebarOpen(true);
+      } else if (action === "preview") {
+        const isOpen = $("#studioPreview").classList.contains("is-mobile-overlay");
+        setMobilePreviewOpen(!isOpen);
+      } else if (action === "save") {
+        saveCurrentConfig(false);
+      }
+    });
   });
 
   $$(".device-btn").forEach((btn) => {

@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>ANNIVERSARY TIMES — Admin Studio (Azzam &amp; Renra)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -52,8 +52,15 @@
     </header>
 
     <div class="studio-body" id="studioBody">
+      <!-- Mobile Sidebar Backdrop -->
+      <div class="sidebar-backdrop hidden" id="sidebarBackdrop"></div>
+
       <!-- Left Sidebar -->
       <aside class="studio-sidebar" id="studioSidebar">
+        <div class="sidebar-mobile-head">
+          <span class="sidebar-mobile-title">Menu Editor</span>
+          <button type="button" class="tiny-icon-btn" id="closeSidebarBtn" aria-label="Tutup menu">&times;</button>
+        </div>
         <!-- Multi-Edition Switcher -->
         <div class="edition-box">
           <div class="edition-box-head">
@@ -606,7 +613,12 @@
       <aside class="studio-preview" id="studioPreview">
         <div class="preview-toolbar">
           <span class="preview-label">Live Preview</span>
-          <button type="button" class="mini-link" id="reloadPreviewBtn">Refresh</button>
+          <div class="preview-toolbar-actions">
+            <button type="button" class="mini-link" id="reloadPreviewBtn">Refresh</button>
+            <button type="button" class="btn btn-outline btn-sm mobile-close-preview" id="mobileClosePreviewBtn">
+              &larr; Kembali Edit
+            </button>
+          </div>
         </div>
         <div class="preview-stage">
           <iframe
@@ -617,6 +629,26 @@
         </div>
       </aside>
     </div>
+
+    <!-- Mobile Sticky Bottom Action Bar -->
+    <nav class="mobile-bottom-bar" id="mobileBottomBar" aria-label="Navigasi cepat mobile">
+      <button type="button" class="mbar-btn active" data-mbar="photos">
+        <span class="mbar-icon" aria-hidden="true">&#128247;</span>
+        <span>Foto</span>
+      </button>
+      <button type="button" class="mbar-btn" data-mbar="menu">
+        <span class="mbar-icon" aria-hidden="true">&#9998;</span>
+        <span>Teks/Slide</span>
+      </button>
+      <button type="button" class="mbar-btn" data-mbar="preview">
+        <span class="mbar-icon" aria-hidden="true">&#128065;</span>
+        <span>Preview</span>
+      </button>
+      <button type="button" class="mbar-btn mbar-save" data-mbar="save" id="mobileSaveBtn">
+        <span class="mbar-icon" aria-hidden="true">&#10003;</span>
+        <span>Simpan</span>
+      </button>
+    </nav>
   </div>
 
   <!-- Toast Notification -->
