@@ -522,6 +522,22 @@ body {
   padding: 26px 28px 64px;
 }
 
+.storage-banner {
+  max-width: 780px;
+  margin: 0 auto 18px;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  background: #fff8e6;
+  border: 1px solid rgba(210, 155, 10, 0.35);
+  color: #6b4e00;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.storage-banner strong {
+  color: #3d2c00;
+}
+
 .editor-panel {
   display: none;
   flex-direction: column;

@@ -246,37 +246,79 @@
   }
 
   /* ------------------------------------------------------------------------
-     4. Load Config (Backend API -> localStorage fallback -> Default DOM)
+     4. IndexedDB Fallback Helper (for Vercel static mode without Blob yet)
+     ------------------------------------------------------------------------ */
+  function readBrowserConfig() {
+    return new Promise((resolve) => {
+      if (!window.indexedDB) return resolve(null);
+      try {
+        const req = indexedDB.open("AnniversaryTimesDB", 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains("kv")) db.createObjectStore("kv");
+        };
+        req.onsuccess = () => {
+          const db = req.result;
+          const tx = db.transaction("kv", "readonly");
+          const getReq = tx.objectStore("kv").get("activeConfig");
+          getReq.onsuccess = () => resolve(getReq.result || null);
+          getReq.onerror = () => resolve(null);
+        };
+        req.onerror = () => resolve(null);
+      } catch {
+        resolve(null);
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     4b. Load Config (Backend/Vercel Blob API -> Browser IDB -> Static JSON)
      ------------------------------------------------------------------------ */
   async function loadConfigFromSource() {
     const params = new URLSearchParams(window.location.search);
     const edition = params.get("edition");
     const isPreviewMode = params.get("preview") === "1";
 
-    // Try server API first, then static ./data/config.json (for GitHub Pages / static hosts)
     if (window.location.protocol.startsWith("http")) {
-      const candidates = edition
-        ? [`/api/config?edition=${encodeURIComponent(edition)}`, `./data/editions/${encodeURIComponent(edition)}.json`, "./data/config.json"]
-        : ["/api/config", "./data/config.json"];
-      for (const url of candidates) {
-        try {
-          const res = await fetch(url, { cache: "no-store" });
-          if (res.ok) {
-            const cfg = await res.json();
-            if (cfg && cfg.texts) return { cfg, isPreviewMode };
+      const apiUrl = edition
+        ? `/api/config?edition=${encodeURIComponent(edition)}`
+        : "/api/config";
+      try {
+        const res = await fetch(apiUrl, { cache: "no-store" });
+        if (res.ok) {
+          const storageMode = res.headers.get("X-Storage-Mode");
+          const cfg = await res.json();
+          if (storageMode === "static") {
+            const localOverride = await readBrowserConfig();
+            if (localOverride && localOverride.texts) {
+              return { cfg: localOverride, isPreviewMode };
+            }
           }
-        } catch {
-          // try next candidate
+          if (cfg && cfg.texts) return { cfg, isPreviewMode };
         }
+      } catch {
+        // fallback below
+      }
+
+      // Static host fallback (GitHub Pages, etc.)
+      try {
+        const localOverride = await readBrowserConfig();
+        if (localOverride && localOverride.texts) {
+          return { cfg: localOverride, isPreviewMode };
+        }
+        const res = await fetch("./data/config.json", { cache: "no-store" });
+        if (res.ok) {
+          const cfg = await res.json();
+          if (cfg && cfg.texts) return { cfg, isPreviewMode };
+        }
+      } catch {
+        // fallback below
       }
     }
 
-    // Fallback: localStorage if opened statically
-    try {
-      const saved = localStorage.getItem("bt_cms_config_v1");
-      if (saved) return { cfg: JSON.parse(saved), isPreviewMode };
-    } catch {
-      // ignore
+    const localOverride = await readBrowserConfig();
+    if (localOverride && localOverride.texts) {
+      return { cfg: localOverride, isPreviewMode };
     }
 
     return { cfg: null, isPreviewMode };

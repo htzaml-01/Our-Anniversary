@@ -37,6 +37,7 @@
   ];
 
   let config = null;
+  let storageMode = "local"; // "local" | "vercel-blob" | "static"
   let currentEdition = "default";
   let activeDefaultEdition = "default";
   let editionsList = [];
@@ -45,6 +46,55 @@
   let pickerTargetSlot = null;
   let isDirty = false;
   let toastTimer = null;
+
+  /* ------------------------------------------------------------------------
+     IndexedDB Fallback (used only when deployed statically without Blob)
+     ------------------------------------------------------------------------ */
+  function idbOpen() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open("AnniversaryTimesDB", 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains("kv")) db.createObjectStore("kv");
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function idbGet(key) {
+    try {
+      const db = await idbOpen();
+      return await new Promise((resolve) => {
+        const tx = db.transaction("kv", "readonly");
+        const r = tx.objectStore("kv").get(key);
+        r.onsuccess = () => resolve(r.result || null);
+        r.onerror = () => resolve(null);
+      });
+    } catch {
+      return null;
+    }
+  }
+
+  async function idbSet(key, val) {
+    const db = await idbOpen();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction("kv", "readwrite");
+      tx.objectStore("kv").put(val, key);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+
+  async function idbDelete(key) {
+    const db = await idbOpen();
+    return new Promise((resolve) => {
+      const tx = db.transaction("kv", "readwrite");
+      tx.objectStore("kv").delete(key);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => resolve();
+    });
+  }
 
   /* ------------------------------------------------------------------------
      Helpers
@@ -138,11 +188,60 @@
     });
   }
 
-  async function uploadImageFile(file) {
+  function prepareImageDataUrl(file, keepTransparency = false) {
+    return new Promise((resolve, reject) => {
+      if (file.type === "image/gif") {
+        return readFileAsDataUrl(file).then(resolve, reject);
+      }
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error("Gagal membaca file"));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error("File gambar rusak atau tidak didukung."));
+        img.onload = () => {
+          const maxDim = keepTransparency ? 1200 : 1800;
+          let { width, height } = img;
+          if (width > maxDim || height > maxDim) {
+            const scale = maxDim / Math.max(width, height);
+            width = Math.round(width * scale);
+            height = Math.round(height * scale);
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, width, height);
+          const outMime = keepTransparency || file.type === "image/png" ? "image/png" : "image/jpeg";
+          const dataUrl = outMime === "image/png"
+            ? canvas.toDataURL("image/png")
+            : canvas.toDataURL("image/jpeg", 0.88);
+          resolve(dataUrl);
+        };
+        img.src = String(reader.result);
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function uploadImageFile(file, isSticker = false) {
     if (!file.type.startsWith("image/")) {
       throw new Error("File harus berupa gambar (JPG, PNG, WEBP, atau GIF).");
     }
-    const dataUrl = await readFileAsDataUrl(file);
+    const dataUrl = await prepareImageDataUrl(file, isSticker);
+
+    if (storageMode === "static") {
+      // Save directly in browser gallery (IndexedDB) when Vercel Blob is not connected yet
+      const item = {
+        name: `${Date.now()}_${file.name}`,
+        url: dataUrl,
+        size: Math.round((dataUrl.length * 3) / 4),
+      };
+      const existing = (await idbGet("browserUploads")) || [];
+      existing.unshift(item);
+      await idbSet("browserUploads", existing.slice(0, 60));
+      return item;
+    }
+
     return api("/api/upload", {
       method: "POST",
       body: JSON.stringify({ filename: file.name, dataUrl }),
@@ -167,21 +266,53 @@
   /* ------------------------------------------------------------------------
      Load Editions, Media Gallery & Active Config
      ------------------------------------------------------------------------ */
+  function updateStorageBanner() {
+    const banner = $("#storageBanner");
+    if (!banner) return;
+    if (storageMode === "static") {
+      banner.innerHTML =
+        "<strong>Mode Browser Lokal (Vercel tanpa Blob Storage):</strong> Foto &amp; perubahan tetap bisa di-upload dan disimpan di browser ini. Agar perubahan tampil ke <strong>semua HP/device</strong> secara global di Vercel, aktifkan <strong>Vercel Blob Storage</strong> (gratis, 2 klik di Vercel Dashboard &rarr; Storage &rarr; Create Blob &rarr; Connect Project &rarr; Redeploy).";
+      banner.classList.remove("hidden");
+    } else {
+      banner.classList.add("hidden");
+    }
+  }
+
   async function loadAllStudioData() {
-    const [edData, uploadsData] = await Promise.all([
-      api("/api/editions"),
-      api("/api/uploads").catch(() => ({ uploads: [] })),
-    ]);
-    editionsList = edData.editions || [];
-    activeDefaultEdition = edData.activeEdition || "default";
-    currentEdition = activeDefaultEdition;
-    uploadedMedia = uploadsData.uploads || [];
+    try {
+      const [edData, uploadsData] = await Promise.all([
+        api("/api/editions"),
+        api("/api/uploads").catch(() => ({ uploads: [] })),
+      ]);
+      storageMode = edData.storageMode || "local";
+      editionsList = edData.editions || [];
+      activeDefaultEdition = edData.activeEdition || "default";
+      currentEdition = activeDefaultEdition;
+      uploadedMedia =
+        storageMode === "static"
+          ? (await idbGet("browserUploads")) || []
+          : uploadsData.uploads || [];
+    } catch {
+      // Static hosting without /api (e.g. GitHub Pages)
+      storageMode = "static";
+      editionsList = [{ slug: "default", title: "Azzam & Renra", age: 1, isDefault: true }];
+      activeDefaultEdition = "default";
+      currentEdition = "default";
+      uploadedMedia = (await idbGet("browserUploads")) || [];
+    }
+
+    updateStorageBanner();
     renderEditionSelector();
     renderGalleryGrid();
     await loadEditionConfig(currentEdition);
   }
 
   async function refreshUploads() {
+    if (storageMode === "static") {
+      uploadedMedia = (await idbGet("browserUploads")) || [];
+      renderGalleryGrid();
+      return;
+    }
     try {
       const data = await api("/api/uploads");
       uploadedMedia = data.uploads || [];
@@ -193,7 +324,21 @@
 
   async function loadEditionConfig(slug) {
     currentEdition = slug;
-    config = await api(`/api/config?edition=${encodeURIComponent(slug)}`);
+    if (storageMode === "static") {
+      const savedLocal = await idbGet("activeConfig");
+      if (savedLocal && savedLocal.texts) {
+        config = savedLocal;
+      } else {
+        try {
+          config = await api("/api/config");
+        } catch {
+          const res = await fetch("./data/config.json", { cache: "no-store" });
+          config = await res.json();
+        }
+      }
+    } else {
+      config = await api(`/api/config?edition=${encodeURIComponent(slug)}`);
+    }
     if (!config.imagePositions) config.imagePositions = {};
     renderEditionSelector();
     populateAllFields();
@@ -289,6 +434,13 @@
     btn.disabled = true;
     btn.textContent = "Menyimpan...";
     try {
+      if (storageMode === "static") {
+        await idbSet("activeConfig", config);
+        setDirty(false);
+        if (!silent) showToast("Tersimpan di browser ini! (Hubungkan Vercel Blob untuk sync ke semua device)");
+        return;
+      }
+
       await api(`/api/config?edition=${encodeURIComponent(currentEdition)}`, {
         method: "PUT",
         body: JSON.stringify(config),
@@ -382,7 +534,7 @@
         if (!file) return;
         uploadLabel.textContent = "Uploading...";
         try {
-          const uploaded = await uploadImageFile(file);
+          const uploaded = await uploadImageFile(file, Boolean(slot.sticker));
           config.images[slot.key] = uploaded.url;
           pushLivePreview();
           scrollPreviewTo(slot.scroll);
@@ -527,7 +679,7 @@
     let success = 0;
     for (let i = 0; i < count; i += 1) {
       try {
-        const uploaded = await uploadImageFile(files[i]);
+        const uploaded = await uploadImageFile(files[i], Boolean(targetSlots[i].sticker));
         config.images[targetSlots[i].key] = uploaded.url;
         success += 1;
       } catch (err) {
@@ -590,7 +742,15 @@
       delBtn.addEventListener("click", async () => {
         if (!window.confirm(`Hapus permanen file "${item.name}"?`)) return;
         try {
-          await api(`/api/uploads/${encodeURIComponent(item.name)}`, { method: "DELETE" });
+          if (storageMode === "static") {
+            const list = ((await idbGet("browserUploads")) || []).filter((u) => u.name !== item.name);
+            await idbSet("browserUploads", list);
+          } else {
+            await api(
+              `/api/uploads?name=${encodeURIComponent(item.name)}&url=${encodeURIComponent(item.url)}`,
+              { method: "DELETE" }
+            );
+          }
           await refreshUploads();
           showToast("File berhasil dihapus.");
         } catch (err) {
@@ -937,7 +1097,7 @@
     if (currentEdition === "default") return;
     if (!window.confirm(`Yakin ingin menghapus edisi "${currentEdition}"?`)) return;
     try {
-      await api(`/api/editions/${encodeURIComponent(currentEdition)}`, { method: "DELETE" });
+      await api(`/api/editions?slug=${encodeURIComponent(currentEdition)}`, { method: "DELETE" });
       await loadAllStudioData();
       showToast("Edisi berhasil dihapus.");
     } catch (err) {
@@ -1041,13 +1201,19 @@
   });
 
   $("#resetDefaultBtn").addEventListener("click", async () => {
-    if (!window.confirm("Reset edisi ini kembali ke template default BIRTHDAY TIMES?")) return;
+    if (!window.confirm("Reset edisi ini kembali ke template default ANNIVERSARY TIMES?")) return;
     try {
-      const res = await api("/api/reset", {
-        method: "POST",
-        body: JSON.stringify({ edition: currentEdition }),
-      });
-      config = res.config;
+      if (storageMode === "static") {
+        await idbDelete("activeConfig");
+        const res = await fetch("./data/default-config.json", { cache: "no-store" });
+        config = await res.json();
+      } else {
+        const res = await api("/api/reset", {
+          method: "POST",
+          body: JSON.stringify({ edition: currentEdition }),
+        });
+        config = res.config;
+      }
       populateAllFields();
       pushLivePreview();
       setDirty(false);

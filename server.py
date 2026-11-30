@@ -157,6 +157,7 @@ class AnniversaryTimesHandler(SimpleHTTPRequestHandler):
                         "isDefault": False,
                     })
             return self.send_json({
+                "storageMode": "local",
                 "activeEdition": meta.get("activeEdition", "default"),
                 "editions": items,
             })
@@ -283,17 +284,28 @@ class AnniversaryTimesHandler(SimpleHTTPRequestHandler):
     def do_DELETE(self) -> None:
         parsed = urlparse(self.path)
         path = parsed.path
+        qs = parse_qs(parsed.query)
 
-        if path.startswith("/api/uploads/"):
-            fname = Path(path.split("/api/uploads/", 1)[1]).name
+        if path == "/api/uploads" or path.startswith("/api/uploads/"):
+            raw_name = qs.get("name", [None])[0]
+            if not raw_name and path.startswith("/api/uploads/"):
+                raw_name = path.split("/api/uploads/", 1)[1]
+            if not raw_name:
+                return self.send_json({"error": "Missing file name"}, 400)
+            fname = Path(raw_name).name
             target = UPLOAD_DIR / fname
             if target.exists() and target.is_file():
                 target.unlink()
                 return self.send_json({"ok": True})
             return self.send_json({"error": "File tidak ditemukan"}, 404)
 
-        if path.startswith("/api/editions/"):
-            slug = slugify(path.split("/api/editions/", 1)[1])
+        if path == "/api/editions" or path.startswith("/api/editions/"):
+            raw_slug = qs.get("slug", [None])[0]
+            if not raw_slug and path.startswith("/api/editions/"):
+                raw_slug = path.split("/api/editions/", 1)[1]
+            if not raw_slug:
+                return self.send_json({"error": "Missing slug"}, 400)
+            slug = slugify(raw_slug)
             if slug == "default":
                 return self.send_json({"error": "Edisi default tidak bisa dihapus."}, 400)
             p = get_edition_path(slug)

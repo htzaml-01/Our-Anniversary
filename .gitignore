@@ -1,4 +1,8 @@
-# Private admin password hash (auto-generated locally by server.py)
+# Dependencies & Vercel local metadata
+node_modules/
+.vercel/
+
+# Private admin password hash (legacy)
 data/auth.json
 
 # Python cache
