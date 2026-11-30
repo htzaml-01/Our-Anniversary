@@ -443,6 +443,10 @@
 
     $("#reflectionsTextarea").value = (config.texts?.reflectionsLines || []).join("\n");
     $("#letterTextarea").value = (config.texts?.letterParagraphs || []).join("\n\n");
+    const audioSel = $("#audioEnabledSelect");
+    if (audioSel) {
+      audioSel.value = config.audio?.enabled === false ? "false" : "true";
+    }
 
     renderTocEditor();
     renderTenThingsEditor();
@@ -1018,6 +1022,15 @@
     config.texts.letterParagraphs = e.target.value.split("\n");
     onConfigMutated();
   });
+
+  const audioSelEl = $("#audioEnabledSelect");
+  if (audioSelEl) {
+    audioSelEl.addEventListener("change", (e) => {
+      if (!config.audio) config.audio = { src: "assets/audio/anniversary-song.mp3", title: "Azzam & Renra — 22 Nov" };
+      config.audio.enabled = e.target.value === "true";
+      onConfigMutated();
+    });
+  }
 
   /* ------------------------------------------------------------------------
      Quick Fill Button

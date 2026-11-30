@@ -116,5 +116,10 @@
     "heroCover": "center center",
     "envelopePhoto": "center top",
     "photoroll1": "center top"
+  },
+  "audio": {
+    "enabled": true,
+    "src": "assets/audio/anniversary-song.mp3",
+    "title": "Azzam & Renra — 22 Nov"
   }
 }

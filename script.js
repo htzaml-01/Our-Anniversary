@@ -239,6 +239,22 @@
       });
     }
 
+    // 3l. Background music config
+    if (cfg.audio) {
+      const player = document.getElementById("musicPlayer");
+      const audioEl = document.getElementById("bgMusic");
+      const titleEl = document.getElementById("musicTitle");
+      if (player) {
+        player.classList.toggle("is-hidden", cfg.audio.enabled === false);
+      }
+      if (titleEl && cfg.audio.title) {
+        titleEl.textContent = cfg.audio.title;
+      }
+      if (audioEl && cfg.audio.src && audioEl.getAttribute("src") !== cfg.audio.src) {
+        audioEl.setAttribute("src", cfg.audio.src);
+      }
+    }
+
     // Re-apply character/word spans cleanly
     if (isLivePreviewUpdate) {
       applyTextEffects(true);
@@ -505,6 +521,72 @@
   }
 
   /* ------------------------------------------------------------------------
+     8b. Background Music Player (Auto-starts on load or first interaction)
+     ------------------------------------------------------------------------ */
+  function initMusicPlayer(isPreviewMode = false) {
+    const player = document.getElementById("musicPlayer");
+    const audio = document.getElementById("bgMusic");
+    const btn = document.getElementById("musicToggleBtn");
+    const stateEl = document.getElementById("musicState");
+    if (!player || !audio || !btn) return;
+
+    // Keep preview iframe inside Admin Studio quiet
+    if (isPreviewMode) {
+      player.classList.add("is-hidden");
+      return;
+    }
+
+    let userManuallyPaused = false;
+
+    const syncUI = (playing) => {
+      player.classList.toggle("is-playing", playing);
+      btn.setAttribute("aria-pressed", String(playing));
+      if (stateEl) {
+        stateEl.textContent = playing ? "Now playing" : "Tap to play song";
+      }
+    };
+
+    const tryPlay = () => {
+      if (player.classList.contains("is-hidden") || userManuallyPaused) return;
+      const p = audio.play();
+      if (p && typeof p.then === "function") {
+        p.then(() => syncUI(true)).catch(() => syncUI(false));
+      }
+    };
+
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (audio.paused) {
+        userManuallyPaused = false;
+        audio.play().then(() => syncUI(true)).catch(() => syncUI(false));
+      } else {
+        userManuallyPaused = true;
+        audio.pause();
+        syncUI(false);
+      }
+    });
+
+    audio.addEventListener("play", () => syncUI(true));
+    audio.addEventListener("pause", () => syncUI(false));
+
+    // Attempt immediate autoplay; if browser blocks unmuted autoplay,
+    // seamlessly start on the first user tap/click/key anywhere.
+    tryPlay();
+
+    const unlock = () => {
+      if (audio.paused && !userManuallyPaused) {
+        tryPlay();
+      }
+      if (!audio.paused) {
+        document.removeEventListener("pointerdown", unlock);
+        document.removeEventListener("keydown", unlock);
+      }
+    };
+    document.addEventListener("pointerdown", unlock, { passive: true });
+    document.addEventListener("keydown", unlock, { passive: true });
+  }
+
+  /* ------------------------------------------------------------------------
      9. Live Preview Bridge (postMessage from Admin CMS iframe)
      ------------------------------------------------------------------------ */
   function initAdminPreviewBridge() {
@@ -540,6 +622,7 @@
     initScrollReveals(isPreviewMode);
     initEnvelopeFlipCard();
     initDraggableItems();
+    initMusicPlayer(isPreviewMode);
     bindSmoothLinks(document);
     initAdminPreviewBridge();
   });
