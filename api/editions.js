@@ -1,103 +1,51 @@
 const {
-  hasBlobStorage,
-  slugify,
-  loadMeta,
-  saveMeta,
-  loadConfig,
-  writeBlobJson,
-  editionBlobPath,
+  getStorageMode,
+  listEditions,
+  createEdition,
+  activateEdition,
   deleteEdition,
 } = require("./_storage");
 
 module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
+  const mode = getStorageMode();
 
   try {
     if (req.method === "GET") {
-      if (!hasBlobStorage()) {
-        const cfg = await loadConfig("default");
-        return res.status(200).json({
-          storageMode: "static",
-          activeEdition: "default",
-          editions: [
-            {
-              slug: "default",
-              title: cfg?.meta?.recipientName || "Azzam & Renra",
-              age: cfg?.meta?.age || 1,
-              isDefault: true,
-            },
-          ],
-        });
-      }
-
-      const meta = await loadMeta();
-      const defaultCfg = await loadConfig("default");
-      const items = [
-        {
-          slug: "default",
-          title: defaultCfg?.meta?.recipientName || "Azzam & Renra",
-          age: defaultCfg?.meta?.age || 1,
-          isDefault: true,
-        },
-      ];
-
-      for (const entry of meta.editions) {
-        const c = await loadConfig(entry.slug);
-        items.push({
-          slug: entry.slug,
-          title: entry.title || c?.meta?.recipientName || entry.slug,
-          age: c?.meta?.age || 1,
-          isDefault: false,
-        });
-      }
-
-      return res.status(200).json({
-        storageMode: "vercel-blob",
-        activeEdition: meta.activeEdition || "default",
-        editions: items,
-      });
+      const payload = await listEditions();
+      return res.status(200).json(payload);
     }
 
     if (req.method === "POST") {
-      if (!hasBlobStorage()) {
-        return res.status(501).json({ error: "Aktifkan Vercel Blob untuk multi-edisi.", needsBlob: true });
+      if (mode === "static") {
+        return res.status(501).json({
+          error: "Hubungkan Supabase untuk menggunakan multi-edisi.",
+          needsCloud: true,
+        });
       }
       const data = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
       const action = data.action || "create";
-      const meta = await loadMeta();
 
       if (action === "create") {
-        const title = String(data.title || "").trim() || "New Edition";
-        let slug = slugify(data.slug || title);
-        if (slug === "default") slug = `${slug}-${Date.now()}`;
-        const sourceCfg = await loadConfig(data.fromEdition);
-        sourceCfg.meta = sourceCfg.meta || {};
-        sourceCfg.meta.recipientName = title;
-        sourceCfg.meta.recipientNameUpper = title.toUpperCase();
-
-        await writeBlobJson(editionBlobPath(slug), sourceCfg);
-        meta.editions = meta.editions.filter((e) => e.slug !== slug);
-        meta.editions.push({ slug, title });
-        meta.activeEdition = slug;
-        await saveMeta(meta);
-
-        return res.status(200).json({ ok: true, slug, config: sourceCfg });
+        const result = await createEdition({
+          title: data.title,
+          slug: data.slug,
+          fromEdition: data.fromEdition,
+        });
+        return res.status(200).json(result);
       }
 
       if (action === "activate") {
-        const slug = String(data.slug || "default");
-        meta.activeEdition = slug;
-        await saveMeta(meta);
-        const cfg = await loadConfig(slug);
-        return res.status(200).json({ ok: true, activeEdition: slug, config: cfg });
+        const result = await activateEdition(String(data.slug || "default"));
+        return res.status(200).json(result);
       }
 
       return res.status(400).json({ error: "Unknown action" });
     }
 
     if (req.method === "DELETE") {
-      if (!hasBlobStorage()) {
-        return res.status(501).json({ error: "Vercel Blob belum aktif.", needsBlob: true });
+      if (mode === "static") {
+        return res.status(501).json({ error: "Cloud storage belum aktif.", needsCloud: true });
       }
       const slug = req.query?.slug;
       if (!slug) return res.status(400).json({ error: "Missing slug" });

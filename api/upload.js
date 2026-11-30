@@ -1,5 +1,5 @@
 const path = require("path");
-const { hasBlobStorage, UPLOAD_PREFIX, put } = require("./_storage");
+const { getStorageMode, uploadImage } = require("./_storage");
 
 const ALLOWED_EXTS = {
   "image/jpeg": ".jpg",
@@ -16,10 +16,11 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  if (!hasBlobStorage()) {
+  const mode = getStorageMode();
+  if (mode === "static") {
     return res.status(501).json({
-      error: "Vercel Blob belum dihubungkan.",
-      needsBlob: true,
+      error: "Supabase Storage belum dihubungkan.",
+      needsCloud: true,
     });
   }
 
@@ -39,25 +40,16 @@ module.exports = async function handler(req, res) {
     }
 
     const buffer = Buffer.from(match[2], "base64");
-    const stem = path
-      .basename(origName, path.extname(origName))
-      .replace(/[^a-zA-Z0-9_-]+/g, "_")
-      .replace(/^_+|_+$/g, "")
-      .slice(0, 32) || "img";
+    const stem =
+      path
+        .basename(origName, path.extname(origName))
+        .replace(/[^a-zA-Z0-9_-]+/g, "_")
+        .replace(/^_+|_+$/g, "")
+        .slice(0, 32) || "img";
     const filename = `${Date.now()}_${stem}${ext}`;
 
-    const blob = await put(`${UPLOAD_PREFIX}${filename}`, buffer, {
-      access: "public",
-      addRandomSuffix: false,
-      contentType: mime,
-    });
-
-    return res.status(200).json({
-      ok: true,
-      name: filename,
-      url: blob.url,
-      size: buffer.length,
-    });
+    const uploaded = await uploadImage({ filename, mime, buffer });
+    return res.status(200).json({ ...uploaded, storageMode: mode });
   } catch (err) {
     return res.status(500).json({ error: err.message || "Gagal mengupload gambar." });
   }

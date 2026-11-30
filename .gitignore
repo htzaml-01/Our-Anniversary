@@ -1,3 +1,8 @@
+# Environment secrets
+.env
+.env.local
+.env.*.local
+
 # Dependencies & Vercel local metadata
 node_modules/
 .vercel/

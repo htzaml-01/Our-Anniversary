@@ -268,10 +268,29 @@
      ------------------------------------------------------------------------ */
   function updateStorageBanner() {
     const banner = $("#storageBanner");
+    const pill = $("#storagePill");
+
+    if (pill) {
+      pill.classList.remove("is-supabase", "is-local", "is-static");
+      if (storageMode === "supabase") {
+        pill.textContent = "● Supabase Connected";
+        pill.classList.add("is-supabase");
+      } else if (storageMode === "vercel-blob") {
+        pill.textContent = "● Vercel Blob";
+        pill.classList.add("is-supabase");
+      } else if (storageMode === "local") {
+        pill.textContent = "● Local Server";
+        pill.classList.add("is-local");
+      } else {
+        pill.textContent = "● Browser Mode";
+        pill.classList.add("is-static");
+      }
+    }
+
     if (!banner) return;
     if (storageMode === "static") {
       banner.innerHTML =
-        "<strong>Mode Browser Lokal (Vercel tanpa Blob Storage):</strong> Foto &amp; perubahan tetap bisa di-upload dan disimpan di browser ini. Agar perubahan tampil ke <strong>semua HP/device</strong> secara global di Vercel, aktifkan <strong>Vercel Blob Storage</strong> (gratis, 2 klik di Vercel Dashboard &rarr; Storage &rarr; Create Blob &rarr; Connect Project &rarr; Redeploy).";
+        "<strong>Mode Browser Lokal (Supabase belum terhubung):</strong> Foto &amp; perubahan tetap tersimpan di browser ini. Agar sinkron ke <strong>semua HP/device</strong> lewat Supabase: jalankan <code>supabase/schema.sql</code> di SQL Editor Supabase, lalu isi <code>SUPABASE_URL</code> &amp; <code>SUPABASE_SERVICE_ROLE_KEY</code> di Vercel Environment Variables &rarr; Redeploy.";
       banner.classList.remove("hidden");
     } else {
       banner.classList.add("hidden");

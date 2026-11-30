@@ -1,12 +1,13 @@
 {
   "name": "anniversary-times-azzam-renra",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
-  "description": "1st Anniversary Digital e-Magazine for Azzam & Renra (22 November) with Photo-First Admin Studio",
+  "description": "1st Anniversary Digital e-Magazine for Azzam & Renra (22 November) with Photo-First Admin Studio, Vercel & Supabase integration",
   "scripts": {
     "dev": "python server.py"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.49.1",
     "@vercel/blob": "^0.27.3"
   }
 }
