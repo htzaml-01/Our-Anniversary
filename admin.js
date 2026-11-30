@@ -1059,7 +1059,7 @@
   const audioSelEl = $("#audioEnabledSelect");
   if (audioSelEl) {
     audioSelEl.addEventListener("change", (e) => {
-      if (!config.audio) config.audio = { src: "assets/audio/anniversary-song.mp3", title: "Azzam & Renra — 22 Nov" };
+      if (!config.audio) config.audio = { src: "assets/audio/every-breath-you-take.m4a", title: "Every Breath You Take — The Police" };
       config.audio.enabled = e.target.value === "true";
       onConfigMutated();
     });

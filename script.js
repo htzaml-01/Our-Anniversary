@@ -574,15 +574,32 @@
       if (player.classList.contains("is-hidden") || userManuallyPaused) return;
       const p = audio.play();
       if (p && typeof p.then === "function") {
-        p.then(() => syncUI(true)).catch(() => syncUI(false));
+        p.then(() => {
+          syncUI(true);
+          cleanupUnlockListeners();
+        }).catch(() => syncUI(false));
       }
     };
+
+    const unlock = () => {
+      if (audio.paused && !userManuallyPaused) {
+        tryPlay();
+      }
+    };
+
+    const unlockEvents = ["touchstart", "touchend", "pointerdown", "mousedown", "click", "keydown"];
+    function cleanupUnlockListeners() {
+      unlockEvents.forEach((ev) => document.removeEventListener(ev, unlock));
+    }
 
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
       if (audio.paused) {
         userManuallyPaused = false;
-        audio.play().then(() => syncUI(true)).catch(() => syncUI(false));
+        audio.play().then(() => {
+          syncUI(true);
+          cleanupUnlockListeners();
+        }).catch(() => syncUI(false));
       } else {
         userManuallyPaused = true;
         audio.pause();
@@ -592,22 +609,12 @@
 
     audio.addEventListener("play", () => syncUI(true));
     audio.addEventListener("pause", () => syncUI(false));
+    audio.addEventListener("canplay", tryPlay, { once: true });
 
-    // Attempt immediate autoplay; if browser blocks unmuted autoplay,
-    // seamlessly start on the first user tap/click/key anywhere.
+    // Immediate autoplay attempt; if browser blocks unmuted autoplay before gesture,
+    // start seamlessly on the very first touch, click, or key press anywhere.
     tryPlay();
-
-    const unlock = () => {
-      if (audio.paused && !userManuallyPaused) {
-        tryPlay();
-      }
-      if (!audio.paused) {
-        document.removeEventListener("pointerdown", unlock);
-        document.removeEventListener("keydown", unlock);
-      }
-    };
-    document.addEventListener("pointerdown", unlock, { passive: true });
-    document.addEventListener("keydown", unlock, { passive: true });
+    unlockEvents.forEach((ev) => document.addEventListener(ev, unlock, { passive: true }));
   }
 
   /* ------------------------------------------------------------------------
