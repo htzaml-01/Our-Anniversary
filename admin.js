@@ -266,6 +266,8 @@
   /* ------------------------------------------------------------------------
      Load Editions, Media Gallery & Active Config
      ------------------------------------------------------------------------ */
+  let lastStorageError = "";
+
   function updateStorageBanner() {
     const banner = $("#storageBanner");
     const pill = $("#storagePill");
@@ -273,24 +275,28 @@
     if (pill) {
       pill.classList.remove("is-supabase", "is-local", "is-static");
       if (storageMode === "supabase") {
-        pill.textContent = "● Supabase Connected";
+        pill.textContent = "● Supabase";
         pill.classList.add("is-supabase");
       } else if (storageMode === "vercel-blob") {
-        pill.textContent = "● Vercel Blob";
+        pill.textContent = "● Blob";
         pill.classList.add("is-supabase");
       } else if (storageMode === "local") {
-        pill.textContent = "● Local Server";
+        pill.textContent = "● Local";
         pill.classList.add("is-local");
       } else {
-        pill.textContent = "● Browser Mode";
+        pill.textContent = "● Browser";
         pill.classList.add("is-static");
       }
     }
 
     if (!banner) return;
-    if (storageMode === "static") {
+    if (lastStorageError) {
       banner.innerHTML =
-        "<strong>Mode Browser Lokal (Supabase belum terhubung):</strong> Foto &amp; perubahan tetap tersimpan di browser ini. Agar sinkron ke <strong>semua HP/device</strong> lewat Supabase: jalankan <code>supabase/schema.sql</code> di SQL Editor Supabase, lalu isi <code>SUPABASE_URL</code> &amp; <code>SUPABASE_SERVICE_ROLE_KEY</code> di Vercel Environment Variables &rarr; Redeploy.";
+        `<strong>Supabase Error:</strong> <code>${lastStorageError}</code><br/>Pastikan sudah menjalankan <code>supabase/schema.sql</code> di Supabase SQL Editor dan mengisi <code>SUPABASE_URL</code> + <code>SUPABASE_SERVICE_ROLE_KEY</code> di Vercel Environment Variables lalu <strong>Redeploy</strong>.`;
+      banner.classList.remove("hidden");
+    } else if (storageMode === "static") {
+      banner.innerHTML =
+        "<strong>Mode Browser Lokal (Supabase belum terhubung):</strong> Foto &amp; perubahan saat ini hanya tersimpan di HP/browser ini saja. Agar tersimpan ke <strong>Supabase</strong> dan tampil ke semua HP: jalankan <code>supabase/schema.sql</code> di Supabase SQL Editor, lalu isi <code>SUPABASE_URL</code> &amp; <code>SUPABASE_SERVICE_ROLE_KEY</code> di Vercel &rarr; Settings &rarr; Environment Variables &rarr; lalu klik <strong>Redeploy</strong>.";
       banner.classList.remove("hidden");
     } else {
       banner.classList.add("hidden");
@@ -298,11 +304,16 @@
   }
 
   async function loadAllStudioData() {
+    lastStorageError = "";
     try {
-      const [edData, uploadsData] = await Promise.all([
-        api("/api/editions"),
-        api("/api/uploads").catch(() => ({ uploads: [] })),
-      ]);
+      const edRes = await fetch("/api/editions", { cache: "no-store" });
+      const edData = await edRes.json().catch(() => ({}));
+      if (!edRes.ok) {
+        lastStorageError = edData.error || `HTTP ${edRes.status}`;
+        throw new Error(lastStorageError);
+      }
+
+      const uploadsData = await api("/api/uploads").catch(() => ({ uploads: [] }));
       storageMode = edData.storageMode || "local";
       editionsList = edData.editions || [];
       activeDefaultEdition = edData.activeEdition || "default";
@@ -312,7 +323,6 @@
           ? (await idbGet("browserUploads")) || []
           : uploadsData.uploads || [];
     } catch {
-      // Static hosting without /api (e.g. GitHub Pages)
       storageMode = "static";
       editionsList = [{ slug: "default", title: "Azzam & Renra", age: 1, isDefault: true }];
       activeDefaultEdition = "default";
@@ -456,7 +466,7 @@
       if (storageMode === "static") {
         await idbSet("activeConfig", config);
         setDirty(false);
-        if (!silent) showToast("Tersimpan di browser ini! (Hubungkan Vercel Blob untuk sync ke semua device)");
+        if (!silent) showToast("Tersimpan di browser ini! Hubungkan Supabase di Vercel agar sync ke semua HP.");
         return;
       }
 
