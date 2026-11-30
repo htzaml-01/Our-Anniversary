@@ -1,0 +1,11 @@
+# Private admin password hash (auto-generated locally by server.py)
+data/auth.json
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# OS files
+.DS_Store
+Thumbs.db

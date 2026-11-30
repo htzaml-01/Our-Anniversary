@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ANNIVERSARY TIMES — Azzam &amp; Renra</title>
+  <meta name="description" content="Anniversary Times is a personalized digital 1st anniversary magazine for Azzam &amp; Renra (22 November), filled with photos, memories, stories, and love notes." />
+
+  <!-- Fonts matching the editorial magazine design -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Beth+Ellen&family=Inspiration&family=Instrument+Sans:wght@400;600;700&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;600;700&family=Italiana&family=Public+Sans:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+  <link
+    href="https://api.fontshare.com/v2/css?f[]=bevellier@400&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="magazine-main">
+
+    <!-- =========================================================
+         SLIDE 1: HERO MAGAZINE COVER
+         ========================================================= -->
+    <section class="slide slide-hero" id="top" aria-label="Magazine Cover">
+      <div class="hero-image-frame reveal-scale-hero">
+        <img
+          src="assets/images/hero-cover.jpg"
+          alt="Anniversary e-Magazine Cover"
+          class="cover-img"
+          data-cfg-img="heroCover"
+        />
+        <div class="hero-vignette" aria-hidden="true"></div>
+
+        <div class="hero-top-stack">
+          <div class="hero-birthday-wrap">
+            <h1 class="hero-birthday-title blur-chars" data-reveal-immediate="true" data-cfg-text="texts.heroTitle">ANNIVERSARY</h1>
+          </div>
+          <div class="hero-sub-row">
+            <p class="hero-sub-text fade-up-delay" data-cfg-text="meta.recipientName">Azzam &amp; Renra</p>
+            <p class="hero-sub-text fade-up-delay" data-cfg-text="meta.magazineTag">e-Magazine</p>
+          </div>
+        </div>
+
+        <div class="hero-bottom-stack">
+          <div class="hero-edition-stack">
+            <p class="hero-edition-title fade-right-delay" data-cfg-text="meta.editionLabel">1st Anniversary</p>
+            <p class="hero-edition-copy fade-right-delay" data-cfg-text="texts.heroLine1">
+              365 days of love - 22 November Edition
+            </p>
+            <p class="hero-edition-copy fade-right-delay" data-cfg-text="texts.heroLine2">
+              featuring Azzam &amp; Renra filled with memories, love notes and more !
+            </p>
+          </div>
+          <div class="hero-barcode">
+            <img src="assets/images/barcode.png" alt="Magazine Barcode" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SLIDE 2: ENVELOPE & 3D FLIP PHOTO CARD
+         ========================================================= -->
+    <section class="slide slide-envelope" id="envelope" aria-label="Interactive Envelope">
+      <img
+        src="assets/images/linen-texture.png"
+        alt=""
+        class="linen-bg"
+        aria-hidden="true"
+      />
+
+      <div class="envelope-main-frame">
+        <div class="envelope-body" id="envelopeBody">
+          <img
+            src="assets/images/pink-envelope.png"
+            alt="Pink Envelope"
+            class="envelope-img"
+          />
+
+          <div class="envelope-rainbow" id="envRainbow">
+            <img src="assets/images/rainbow-sticker.png" alt="Rainbow Sticker" />
+          </div>
+
+          <div class="envelope-star" id="envStar">
+            <img src="assets/images/star-sticker.png" alt="The best is yet to come sticker" />
+          </div>
+
+          <div
+            class="flip-card-container"
+            id="envelopeCard"
+            role="button"
+            tabindex="0"
+            aria-label="Flip anniversary photo card"
+          >
+            <div class="flip-card-inner">
+              <div class="flip-card-front">
+                <img
+                  src="assets/images/envelope-photo.jpg"
+                  alt="Couple Portrait"
+                  data-cfg-img="envelopePhoto"
+                />
+              </div>
+              <div class="flip-card-back">
+                <div class="circle-big"></div>
+                <div class="circle-small"></div>
+                <svg
+                  class="circular-text-svg"
+                  viewBox="0 0 100 100"
+                  overflow="visible"
+                  aria-hidden="true"
+                >
+                  <path
+                    id="curve-scroll-down"
+                    d="M 50, 50 m -38, 0 a 38,38 0 1,1 76,0 a 38,38 0 1,1 -76,0"
+                    fill="transparent"
+                  />
+                  <text>
+                    <textPath
+                      id="envelopeCircleTextPath"
+                      href="#curve-scroll-down"
+                      startOffset="0%"
+                      textLength="235"
+                    >✦  SCROLL DOWN  ✦  AZZAM &amp; RENRA • 22 NOV  </textPath>
+                  </text>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="envelope-stars-row">
+        <div class="stars-effect-box">
+          <img src="assets/images/stars-effect.gif" alt="" aria-hidden="true" />
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SLIDE 3: OWNERSHIP HEADLINE
+         ========================================================= -->
+    <section class="slide slide-headline" id="headline" aria-label="Ownership Headline">
+      <img
+        src="assets/images/linen-texture.png"
+        alt=""
+        class="linen-bg"
+        aria-hidden="true"
+      />
+      <p class="headline-text blur-chars" id="ownershipHeadline" data-cfg-text="texts.ownershipHeadline">
+        THIS WEBSITE BELONGS TO AZZAM &amp; RENRA
+      </p>
+    </section>
+
+    <!-- =========================================================
+         SLIDE 4: ANNIVERSARY CAKE
+         ========================================================= -->
+    <section class="slide slide-cake" id="cake" aria-label="Anniversary Cake">
+      <img
+        src="assets/images/cake-photo.jpg"
+        alt="Minimalist Anniversary Cake with Hearts and Gold Candle"
+        class="cover-img"
+        data-cfg-img="cakePhoto"
+      />
+      <h2 class="cake-script-title reveal-fade-up" data-cfg-text="texts.cakeTitle">Happy 1st Anniversary</h2>
+    </section>
+
+    <!-- =========================================================
+         SLIDE 5: TABLE OF CONTENTS (SAGE GREEN)
+         ========================================================= -->
+    <section class="slide slide-toc" id="toc" aria-label="Table of Contents">
+      <div class="toc-left">
+        <h2 class="toc-title-serif blur-chars" data-cfg-text="texts.tocTitle1">Table</h2>
+        <h2 class="toc-title-script blur-chars" data-cfg-text="texts.tocTitle2">of</h2>
+        <h2 class="toc-title-serif blur-chars" data-cfg-text="texts.tocTitle3">Contents</h2>
+      </div>
+
+      <nav class="toc-right" aria-label="Magazine Chapters">
+        <div class="toc-grid" id="tocGrid">
+          <a href="#calendar" class="toc-item reveal-stagger">
+            <span class="toc-num">6</span>
+            <span class="toc-label">Our Calendar</span>
+          </a>
+          <a href="#reflections" class="toc-item reveal-stagger">
+            <span class="toc-num">7</span>
+            <span class="toc-label">One Year Reflections</span>
+          </a>
+          <a href="#bombshell" class="toc-item reveal-stagger">
+            <span class="toc-num">9</span>
+            <span class="toc-label">Azzam &amp; Renra</span>
+          </a>
+          <a href="#insideherworld" class="toc-item reveal-stagger">
+            <span class="toc-num">11</span>
+            <span class="toc-label">Inside Our World</span>
+          </a>
+          <a href="#10things" class="toc-item reveal-stagger">
+            <span class="toc-num">13</span>
+            <span class="toc-label">10 Things I Love</span>
+          </a>
+          <a href="#happybirthday" class="toc-item reveal-stagger">
+            <span class="toc-num">15</span>
+            <span class="toc-label">Happy Anniversary</span>
+          </a>
+        </div>
+      </nav>
+    </section>
+
+    <!-- =========================================================
+         SLIDE 6: CALENDAR WITH ANIMATED RED OVAL (22 NOVEMBER)
+         ========================================================= -->
+    <section class="slide slide-calendar" id="calendar" aria-label="Anniversary Calendar">
+      <div class="calendar-canvas">
+        <svg
+          class="calendar-grid-svg"
+          viewBox="0 0 1200 935"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <line x1="0" y1="100" x2="1200" y2="100" stroke="#000000" stroke-width="1" />
+          <line x1="300" y1="10" x2="300" y2="935" stroke="#000000" stroke-width="1" />
+          <line x1="900" y1="10" x2="900" y2="935" stroke="#000000" stroke-width="1" />
+          <line x1="0" y1="520" x2="1200" y2="520" stroke="#000000" stroke-width="1" />
+        </svg>
+
+        <p class="cal-day cal-mon" data-cfg-arr="texts.calendarDays.0">Friday</p>
+        <p class="cal-day cal-tue" data-cfg-arr="texts.calendarDays.1">Saturday</p>
+        <p class="cal-day cal-wed" data-cfg-arr="texts.calendarDays.2">Sunday</p>
+
+        <p class="cal-num cal-num-7" data-cfg-arr="texts.calendarNumbers.0">22</p>
+        <p class="cal-num cal-num-8" data-cfg-arr="texts.calendarNumbers.1">23</p>
+        <p class="cal-num cal-num-14" data-cfg-arr="texts.calendarNumbers.2">29</p>
+        <p class="cal-num cal-num-15" data-cfg-arr="texts.calendarNumbers.3">30</p>
+
+        <p class="cal-note" data-cfg-text="texts.calendarNote">
+          22 November — Azzam &amp; Renra's Day
+        </p>
+
+        <svg
+          class="cal-red-circle"
+          id="calendarCircle"
+          viewBox="0 0 685 385"
+          role="presentation"
+        >
+          <path
+            class="cal-red-path"
+            id="calendarCirclePath"
+            d="M 342.5 0 C 531.658 0 685 86.185 685 192.5 C 685 298.815 531.658 385 342.5 385 C 153.342 385 0 298.815 0 192.5 C 0 86.185 153.342 0 342.5 0 Z"
+            fill="transparent"
+            stroke="var(--color-red-ink)"
+            stroke-width="6"
+            stroke-linecap="round"
+            stroke-linejoin="miter"
+          />
+        </svg>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SLIDE 7: ONE YEAR REFLECTIONS
+         ========================================================= -->
+    <section class="slide slide-reflections" id="reflections" aria-label="One Year Reflections">
+      <img
+        src="assets/images/reflections-bg.jpg"
+        alt="One Year Reflections Portrait"
+        class="cover-img"
+        data-cfg-img="reflectionsBg"
+      />
+      <div class="reflections-scrim" aria-hidden="true"></div>
+
+      <div class="reflections-text-stack">
+        <h2 class="reflections-title blur-chars" data-cfg-text="texts.reflectionsTitle">One Year Reflections</h2>
+        <div class="reflections-body blur-words" id="reflectionsBody">
+          <p>Every anniversary marks the beauty of one chapter lived together and the quiet promise of another.</p>
+          <p>In this space, we take a moment to pause, look back on the laughter, late-night talks, and growth of our first year,</p>
+          <p>and honor every single moment since 22 November that carried us here.</p>
+          <p>It’s not just about celebrating 1 year together, but celebrating how deeply Azzam &amp; Renra have grown.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SLIDE 8: EDITORIAL TWO-COLUMN ARTICLE
+         ========================================================= -->
+    <section class="slide slide-editorial-text" id="bombshell" aria-label="Editorial Feature">
+      <div class="editorial-col reveal-fade-up">
+        <p class="editorial-dropcap-para">
+          <span class="editorial-dropcap" data-cfg-text="texts.editorialDropcap">O</span><span data-cfg-text="texts.editorialCol1P1">ne year ago on 22 November, Azzam and Renra began a quiet little story that quickly became the warmest part of every single day. What started with simple conversations, shy smiles, and late-night laughs slowly grew into a home built out of patience, trust, and choosing each other over and over again.</span>
+        </p>
+        <p class="editorial-para" data-cfg-text="texts.editorialCol1P2">
+          Through busy days, unexpected twists, and ordinary afternoons, they learned that love isn’t only about grand gestures — it lives in gentle check-ins, shared playlists, comfortable silences, and showing up even when things aren’t easy.
+        </p>
+      </div>
+
+      <div class="editorial-col reveal-fade-up">
+        <p class="editorial-para" data-cfg-text="texts.editorialCol2P1">
+          365 days later, Azzam &amp; Renra stand at the milestone of their very first year — stronger, softer, and even more certain of what they’ve built. Every photo, inside joke, and memory from 22 November until today is proof that the sweetest chapters are the ones written side by side.
+        </p>
+        <p class="editorial-para" data-cfg-text="texts.editorialCol2P2">
+          Here’s to the first of many Novembers: to more spontaneous adventures, more midnight snacks, deeper conversations, and a love that keeps getting kinder, steadier, and brighter with every passing year.
+        </p>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SLIDE 9: AZZAM & RENRA PINK SPREAD
+         ========================================================= -->
+    <section class="slide slide-bombshell" id="bombshell-spread" aria-label="Azzam and Renra Spread">
+      <h2 class="bombshell-script reveal-zoom-out" data-cfg-text="texts.bombshellTop">Azzam &amp;</h2>
+      <h2 class="bombshell-bold reveal-zoom-out" data-cfg-text="texts.bombshellBottom">Renra</h2>
+    </section>
+
+    <!-- =========================================================
+         SLIDE 10: IMAGE OF US + INFINITE MARQUEE TICKER
+         ========================================================= -->
+    <section class="slide slide-ticker-banner" id="ticker" aria-label="Anniversary Banner">
+      <img
+        src="assets/images/couple-banner.jpg"
+        alt="Azzam and Renra Banner Photo"
+        class="cover-img"
+        data-cfg-img="coupleBanner"
+      />
+      <div class="marquee-overlay" aria-hidden="true">
+        <div class="marquee-track" id="marqueeTrack">
+          <span>AZZAM &amp; RENRA • 22 NOVEMBER • 1ST ANNIVERSARY •</span>
+          <span>AZZAM &amp; RENRA • 22 NOVEMBER • 1ST ANNIVERSARY •</span>
+          <span>AZZAM &amp; RENRA • 22 NOVEMBER • 1ST ANNIVERSARY •</span>
+          <span>AZZAM &amp; RENRA • 22 NOVEMBER • 1ST ANNIVERSARY •</span>
+          <span>AZZAM &amp; RENRA • 22 NOVEMBER • 1ST ANNIVERSARY •</span>
+          <span>AZZAM &amp; RENRA • 22 NOVEMBER • 1ST ANNIVERSARY •</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SLIDE 11: INSIDE OUR WORLD (INTERACTIVE DRAGGABLE ITEMS)
+         ========================================================= -->
+    <section class="slide slide-inside-world" id="insideherworld" aria-label="Inside Our World Interactive Collage">
+      <div class="world-heading-stack">
+        <h2 class="world-inside" data-cfg-text="texts.worldTitle1">Inside</h2>
+        <h2 class="world-her" data-cfg-text="texts.worldTitle2">our</h2>
+        <h2 class="world-world" data-cfg-text="texts.worldTitle3">World</h2>
+      </div>
+
+      <span class="drag-hint" aria-hidden="true">✦ drag items around</span>
+
+      <div class="world-item item-1" data-draggable data-init-rot="9" title="Drag me">
+        <img src="assets/images/item-perfume.png" alt="Collage Item 1" data-cfg-img="item1" draggable="false" />
+      </div>
+      <div class="world-item item-2" data-draggable data-init-rot="0" title="Drag me">
+        <img src="assets/images/item-bag.png" alt="Collage Item 2" data-cfg-img="item2" draggable="false" />
+      </div>
+      <div class="world-item item-3" data-draggable data-init-rot="0" title="Drag me">
+        <img src="assets/images/item-camera.png" alt="Collage Item 3" data-cfg-img="item3" draggable="false" />
+      </div>
+      <div class="world-item item-4" data-draggable data-init-rot="24" title="Drag me">
+        <img src="assets/images/item-tickets.png" alt="Collage Item 4" data-cfg-img="item4" draggable="false" />
+      </div>
+      <div class="world-item item-5" data-draggable data-init-rot="0" title="Drag me">
+        <img src="assets/images/item-tulips.png" alt="Collage Item 5" data-cfg-img="item5" draggable="false" />
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SLIDE 12: CAMERA ROLL STACK (LOVE LETTER + 35MM FILM STRIP)
+         ========================================================= -->
+    <section class="slide slide-camera-roll" id="cameraroll" aria-label="Camera Roll Letter">
+      <div class="letter-column reveal-fade-up" id="letterColumn">
+        <p>If I had to explain what this past year with you means to me, I think I’d run out of words before I ever said enough.</p>
+        <p>Since 22 November, you’ve become my favorite part of every morning and the calmest part of every night. Through all the laughs, little debates, random adventures, and quiet days doing nothing at all, being by your side has always felt like the easiest place to be.</p>
+        <br />
+        <p>Loving you has taught me what patience, warmth, and real partnership look like. Once you become part of someone’s world the way Azzam &amp; Renra have, nothing ever feels quite as bright without the other.</p>
+        <p>You bring joy into ordinary days. You turn quick coffee runs into memories, silly jokes into my favorite stories, and tough days into something I never have to carry alone. And the more time passes since 22 November, the more I realize that 1 year is just our very first page.</p>
+        <br />
+        <p>That’s how much this year means. That’s how much you mean.</p>
+        <p>I’m so proud of us — not just for making it to our 1st anniversary, but for how we’ve grown kinder, stronger, and closer along the way.</p>
+        <p>I’d choose you in every season, every November, and every chapter still waiting for us ahead.</p>
+        <p>Thank you for staying, for listening, for laughing with me, and for making this first year the best year of my life.</p>
+        <br />
+        <p class="letter-signoff">Happy 1st Anniversary — 22 November, Azzam &amp; Renra!</p>
+      </div>
+
+      <div class="film-strip-assembly" aria-label="35mm Film Roll Photos">
+        <div class="film-photo film-photo-1">
+          <img src="assets/images/roll-1.jpg" alt="Memory 1" data-cfg-img="roll1" />
+        </div>
+        <div class="film-photo film-photo-2">
+          <img src="assets/images/roll-2.jpg" alt="Memory 2" data-cfg-img="roll2" />
+        </div>
+        <div class="film-photo film-photo-3">
+          <img src="assets/images/roll-3.jpg" alt="Memory 3" data-cfg-img="roll3" />
+        </div>
+        <div class="film-photo film-photo-4">
+          <img src="assets/images/roll-4.jpg" alt="Memory 4" data-cfg-img="roll4" />
+        </div>
+        <img
+          src="assets/images/film-strip.png"
+          alt="35mm Film Strip Frame"
+          class="film-strip-overlay"
+        />
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SLIDE 13: 10 THINGS I LOVE ABOUT US (NOTEBOOK COVER)
+         ========================================================= -->
+    <section class="slide slide-ten-cover" id="10things" aria-label="10 Things I Love About Us Cover">
+      <img
+        src="assets/images/notebook-cover.png"
+        alt="Striped Notebook Cover"
+        class="notebook-cover-img"
+      />
+      <div class="ten-cover-label">
+        <h2 class="ten-cover-title blur-chars" data-cfg-arr="texts.tenCoverLines.0">10 things</h2>
+        <h2 class="ten-cover-title blur-chars" data-cfg-arr="texts.tenCoverLines.1">I love</h2>
+        <h2 class="ten-cover-title blur-chars" data-cfg-arr="texts.tenCoverLines.2">about us</h2>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SLIDE 14: LINED NOTEBOOK PAPER (10 REASONS LIST)
+         ========================================================= -->
+    <section class="slide slide-notebook" id="notebook" aria-label="10 Things List">
+      <img
+        src="assets/images/notebook-paper.png"
+        alt=""
+        class="notebook-paper-bg"
+        aria-hidden="true"
+      />
+
+      <div class="notebook-content">
+        <ol class="notebook-list" id="tenThingsList">
+          <li class="reveal-fade-up">22 November — the day our story officially started and changed everything for the better.</li>
+          <li class="reveal-fade-up">How we always find a way through anything together, even on the hard days.</li>
+          <li class="reveal-fade-up">Your smile when you’re genuinely happy. It’s soft, effortless, and makes everything feel okay.</li>
+          <li class="reveal-fade-up">Our late-night talks that turn five minutes into two hours without us ever noticing.</li>
+          <li class="reveal-fade-up">Your laugh — especially when we’re trying to stay serious and completely lose it anyway.</li>
+          <li class="reveal-fade-up">The little ways we take care of each other every day: snacks, messages, and gentle reminders.</li>
+          <li class="reveal-fade-up">How safe, understood, and at home it feels just being ourselves together.</li>
+          <li class="reveal-fade-up">All our inside jokes, random cravings, and tiny memories nobody else would understand.</li>
+          <li class="reveal-fade-up">Our honesty and willingness to keep growing, learning, and choosing each other.</li>
+          <li class="reveal-fade-up">Just... us. Azzam &amp; Renra. One year down, and a whole lifetime still ahead of us.</li>
+        </ol>
+
+        <p class="notebook-love-footer reveal-fade-up" data-cfg-text="texts.notebookFooter">
+          HAPPY 1ST ANNIVERSARY, AZZAM &amp; RENRA
+        </p>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SLIDE 15: PHOTO ROLL STACK
+         ========================================================= -->
+    <section class="slide slide-photo-roll" id="happybirthday" aria-label="Photo Roll Showcase">
+      <div class="photoroll-strip">
+        <img src="assets/images/photoroll-1.jpg" alt="Happy 1st Anniversary Moment" class="strip-img strip-img-top" data-cfg-img="photoroll1" />
+        <p class="photoroll-caption-1" data-cfg-text="texts.photoRollCaption1">Happy 1st Anniversary</p>
+      </div>
+
+      <div class="photoroll-strip">
+        <img src="assets/images/photoroll-2.jpg" alt="22 November Edition Moment" class="strip-img" data-cfg-img="photoroll2" />
+        <div class="photoroll-caption-2">
+          <p data-cfg-text="texts.photoRollCaption2Top">22 November</p>
+          <p data-cfg-text="texts.photoRollCaption2Bottom">EDITION</p>
+        </div>
+      </div>
+
+      <div class="photoroll-split">
+        <div class="photoroll-half">
+          <img src="assets/images/envelope-photo.jpg" alt="Portrait Left" class="strip-img" data-cfg-img="photoroll3" />
+        </div>
+        <div class="photoroll-half">
+          <img src="assets/images/photoroll-4.jpg" alt="Portrait Right" class="strip-img" data-cfg-img="photoroll4" />
+        </div>
+        <p class="photoroll-caption-bottom" data-cfg-text="texts.photoRollCaption3">
+          1 year together has never looked better
+        </p>
+      </div>
+
+      <div class="photoroll-full">
+        <img src="assets/images/photoroll-bg.jpg" alt="Editorial Portrait" class="cover-img" data-cfg-img="photorollFull" />
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SLIDE 16: FOOTER STACK (PARIS FRAME WITHIN FRAME)
+         ========================================================= -->
+    <footer class="slide slide-footer" id="footer" aria-label="Magazine Back Cover">
+      <img
+        src="assets/images/footer-outer.jpg"
+        alt="Paris Balcony at Dusk"
+        class="cover-img"
+        data-cfg-img="footerOuter"
+      />
+
+      <div class="footer-inner-frame">
+        <img
+          src="assets/images/footer-inner.jpg"
+          alt="Celebration Portrait"
+          class="cover-img"
+          data-cfg-img="footerInner"
+        />
+        <div class="footer-inner-scrim" aria-hidden="true"></div>
+        <div class="footer-quote-wrap">
+          <h2 class="footer-quote-line-1 blur-chars" id="footerQuoteLine1">
+            <span data-cfg-text="texts.footerQuoteSerif">Trust</span> <span class="quote-handwritten" data-cfg-text="texts.footerQuoteHand1">in the timing</span>
+          </h2>
+          <h2 class="footer-quote-line-2 blur-chars" data-cfg-text="texts.footerQuoteHand2">of our love</h2>
+        </div>
+      </div>
+
+      <p class="footer-brand" data-cfg-text="texts.footerBrand">
+        AZZAM &amp; RENRA&nbsp;&nbsp;E-MAGAZINE
+      </p>
+    </footer>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

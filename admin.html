@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ANNIVERSARY TIMES — Admin Studio (Azzam &amp; Renra)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+
+  <!-- =========================================================
+       LOGIN GATE
+       ========================================================= -->
+  <div class="login-screen" id="loginScreen">
+    <div class="login-card">
+      <div class="login-badge">EDITORIAL CMS</div>
+      <h1 class="login-title">ANNIVERSARY TIMES</h1>
+      <p class="login-subtitle">Admin Studio edisi 1st Anniversary Azzam &amp; Renra (22 November) — kelola foto, teks, dan tema majalah.</p>
+
+      <form class="login-form" id="loginForm">
+        <label class="field">
+          <span>Password Admin</span>
+          <input
+            type="password"
+            id="loginPassword"
+            placeholder="Masukkan password admin..."
+            autocomplete="current-password"
+            required
+          />
+        </label>
+        <p class="login-error" id="loginError" role="alert"></p>
+        <button type="submit" class="btn btn-primary btn-block" id="loginSubmit">
+          Masuk ke Dashboard
+        </button>
+      </form>
+
+      <p class="login-hint">
+        Password default: <code>admin123</code> (bisa diganti di menu <strong>Settings</strong>).
+      </p>
+      <a href="/" class="login-back-link">&larr; Kembali ke Majalah Publik</a>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       ADMIN STUDIO SHELL
+       ========================================================= -->
+  <div class="studio-shell hidden" id="studioShell">
+    <!-- Top Header -->
+    <header class="studio-topbar">
+      <div class="topbar-left">
+        <button type="button" class="icon-btn mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu">
+          &#9776;
+        </button>
+        <div class="brand-lockup">
+          <span class="brand-title">ANNIVERSARY TIMES</span>
+          <span class="brand-pill">Admin</span>
+        </div>
+        <span class="save-status" id="saveStatus">Tersimpan</span>
+      </div>
+
+      <div class="topbar-right">
+        <div class="preview-device-toggle" role="group" aria-label="Preview mode">
+          <button type="button" class="device-btn active" data-device="desktop" title="Desktop Preview">Desktop</button>
+          <button type="button" class="device-btn" data-device="mobile" title="Mobile Preview">Mobile</button>
+          <button type="button" class="device-btn" data-device="hidden" title="Sembunyikan Preview">Hide</button>
+        </div>
+
+        <button type="button" class="btn btn-ghost" id="copyEditionLinkBtn" title="Salin link majalah">
+          Copy Link
+        </button>
+        <a href="/" target="_blank" rel="noopener" class="btn btn-outline" id="openLiveSiteBtn">
+          Lihat Majalah &#8599;
+        </a>
+        <button type="button" class="btn btn-primary" id="savePublishBtn">
+          Simpan &amp; Publish
+        </button>
+      </div>
+    </header>
+
+    <div class="studio-body" id="studioBody">
+      <!-- Left Sidebar -->
+      <aside class="studio-sidebar" id="studioSidebar">
+        <!-- Multi-Edition Switcher -->
+        <div class="edition-box">
+          <div class="edition-box-head">
+            <span class="sidebar-label">Edisi Aktif</span>
+            <button type="button" class="mini-action" id="newEditionBtn">+ Baru</button>
+          </div>
+          <select id="editionSelect" class="edition-select" aria-label="Pilih edisi majalah"></select>
+          <div class="edition-meta-actions">
+            <button type="button" class="mini-link" id="setDefaultEditionBtn">Jadikan Utama (/)</button>
+            <button type="button" class="mini-link danger hidden" id="deleteEditionBtn">Hapus</button>
+          </div>
+        </div>
+
+        <!-- Navigation Menu -->
+        <nav class="sidebar-nav" id="sidebarNav" aria-label="Menu Editor">
+          <span class="sidebar-label">Foto &amp; Media</span>
+          <button type="button" class="nav-item active" data-tab="photos" data-scroll="#top">
+            <span class="nav-dot"></span> Ganti Foto (21 Slot)
+          </button>
+          <button type="button" class="nav-item" data-tab="gallery">
+            <span class="nav-dot"></span> Galeri Upload
+          </button>
+
+          <span class="sidebar-label">Konten Majalah</span>
+          <button type="button" class="nav-item" data-tab="quick" data-scroll="#top">
+            <span class="nav-dot"></span> Quick Setup
+          </button>
+          <button type="button" class="nav-item" data-tab="cover" data-scroll="#top">
+            <span class="nav-dot"></span> Slide 1–4: Cover &amp; Cake
+          </button>
+          <button type="button" class="nav-item" data-tab="toc-cal" data-scroll="#toc">
+            <span class="nav-dot"></span> Slide 5–6: TOC &amp; Kalender
+          </button>
+          <button type="button" class="nav-item" data-tab="editorial" data-scroll="#reflections">
+            <span class="nav-dot"></span> Slide 7–10: Refleksi &amp; Bombshell
+          </button>
+          <button type="button" class="nav-item" data-tab="world-letter" data-scroll="#insideherworld">
+            <span class="nav-dot"></span> Slide 11–12: Her World &amp; Surat
+          </button>
+          <button type="button" class="nav-item" data-tab="tenthings" data-scroll="#10things">
+            <span class="nav-dot"></span> Slide 13–14: 10 Things I Love
+          </button>
+          <button type="button" class="nav-item" data-tab="roll-footer" data-scroll="#happybirthday">
+            <span class="nav-dot"></span> Slide 15–16: Photo Roll &amp; Footer
+          </button>
+
+          <span class="sidebar-label">Tampilan &amp; Sistem</span>
+          <button type="button" class="nav-item" data-tab="theme" data-scroll="#toc">
+            <span class="nav-dot"></span> Warna &amp; Tema
+          </button>
+          <button type="button" class="nav-item" data-tab="settings">
+            <span class="nav-dot"></span> Settings &amp; Keamanan
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <button type="button" class="btn btn-ghost btn-block" id="logoutBtn">
+            Keluar (Logout)
+          </button>
+        </div>
+      </aside>
+
+      <!-- Center Editor Panel -->
+      <section class="studio-editor" id="studioEditor">
+
+        <!-- TAB: QUICK SETUP -->
+        <div class="editor-panel" data-panel="quick">
+          <div class="panel-header">
+            <h2>Quick Setup Majalah</h2>
+            <p>Isi nama, usia, dan tanggal lahir untuk langsung memperbarui seluruh 16 slide secara otomatis.</p>
+          </div>
+
+          <div class="card">
+            <h3>Identitas Edisi Anniversary</h3>
+            <div class="form-grid-2">
+              <label class="field">
+                <span>Nama Pasangan</span>
+                <input type="text" id="quickName" placeholder="Azzam &amp; Renra" />
+              </label>
+              <label class="field">
+                <span>Judul Tab Browser</span>
+                <input type="text" data-path="meta.pageTitle" placeholder="ANNIVERSARY TIMES — Azzam &amp; Renra" />
+              </label>
+              <label class="field">
+                <span>Anniversary Tahun Ke-</span>
+                <input type="number" id="quickAge" min="1" max="100" value="1" />
+              </label>
+              <label class="field">
+                <span>Tanggal Anniversary (November)</span>
+                <input type="number" id="quickDay" min="1" max="31" value="22" />
+              </label>
+            </div>
+            <div class="card-actions">
+              <button type="button" class="btn btn-sage" id="applyQuickFillBtn">
+                Terapkan ke Semua 16 Slide
+              </button>
+            </div>
+          </div>
+
+          <div class="card stats-card">
+            <h3>Ringkasan Edisi Ini</h3>
+            <div class="stats-grid">
+              <div class="stat-item">
+                <span class="stat-val">16</span>
+                <span class="stat-lbl">Total Slide</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-val" id="statPhotoCount">21</span>
+                <span class="stat-lbl">Slot Foto</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-val" id="statTenCount">10</span>
+                <span class="stat-lbl">Poin 10 Things</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB: SLIDE 1-4 COVER & CAKE -->
+        <div class="editor-panel" data-panel="cover">
+          <div class="panel-header">
+            <h2>Slide 1–4: Cover, Amplop, Headline &amp; Kue</h2>
+            <p>Ubah teks sampul majalah, amplop interaktif 3D, headline kepemilikan, dan judul kue ulang tahun.</p>
+          </div>
+
+          <div class="card">
+            <h3>Slide 1 — Sampul Majalah (Hero)</h3>
+            <div class="form-grid-2">
+              <label class="field">
+                <span>Judul Besar Atas</span>
+                <input type="text" data-path="texts.heroTitle" />
+              </label>
+              <label class="field">
+                <span>Nama Kiri Atas</span>
+                <input type="text" data-path="meta.recipientName" />
+              </label>
+              <label class="field">
+                <span>Label Kanan Atas</span>
+                <input type="text" data-path="meta.magazineTag" />
+              </label>
+              <label class="field">
+                <span>Label Edisi (Kiri Bawah)</span>
+                <input type="text" data-path="meta.editionLabel" />
+              </label>
+            </div>
+            <label class="field">
+              <span>Deskripsi Baris 1</span>
+              <input type="text" data-path="texts.heroLine1" />
+            </label>
+            <label class="field">
+              <span>Deskripsi Baris 2</span>
+              <input type="text" data-path="texts.heroLine2" />
+            </label>
+          </div>
+
+          <div class="card">
+            <h3>Slide 2–4 — Amplop, Headline &amp; Kue</h3>
+            <label class="field">
+              <span>Teks Melingkar di Belakang Kartu Amplop (Slide 2)</span>
+              <input type="text" data-path="texts.envelopeCircleText" />
+            </label>
+            <label class="field">
+              <span>Headline Kepemilikan (Slide 3)</span>
+              <input type="text" data-path="texts.ownershipHeadline" />
+            </label>
+            <label class="field">
+              <span>Tulisan Skrip di Atas Kue (Slide 4)</span>
+              <input type="text" data-path="texts.cakeTitle" />
+            </label>
+          </div>
+        </div>
+
+        <!-- TAB: SLIDE 5-6 TOC & CALENDAR -->
+        <div class="editor-panel" data-panel="toc-cal">
+          <div class="panel-header">
+            <h2>Slide 5–6: Table of Contents &amp; Kalender</h2>
+            <p>Atur judul daftar isi, nomor halaman bab, serta hari dan catatan lingkaran merah pada kalender.</p>
+          </div>
+
+          <div class="card">
+            <h3>Slide 5 — Table of Contents</h3>
+            <div class="form-grid-3">
+              <label class="field">
+                <span>Judul Baris 1</span>
+                <input type="text" data-path="texts.tocTitle1" />
+              </label>
+              <label class="field">
+                <span>Judul Tengah (Skrip)</span>
+                <input type="text" data-path="texts.tocTitle2" />
+              </label>
+              <label class="field">
+                <span>Judul Baris 3</span>
+                <input type="text" data-path="texts.tocTitle3" />
+              </label>
+            </div>
+            <div class="toc-editor-list" id="tocEditorList"></div>
+          </div>
+
+          <div class="card">
+            <h3>Slide 6 — Kalender Ulang Tahun</h3>
+            <div class="form-grid-3">
+              <label class="field">
+                <span>Hari Kolom 1</span>
+                <input type="text" data-arr="texts.calendarDays" data-idx="0" />
+              </label>
+              <label class="field">
+                <span>Hari Kolom 2</span>
+                <input type="text" data-arr="texts.calendarDays" data-idx="1" />
+              </label>
+              <label class="field">
+                <span>Hari Kolom 3</span>
+                <input type="text" data-arr="texts.calendarDays" data-idx="2" />
+              </label>
+            </div>
+            <div class="form-grid-4">
+              <label class="field">
+                <span>Tanggal 1</span>
+                <input type="text" data-arr="texts.calendarNumbers" data-idx="0" />
+              </label>
+              <label class="field">
+                <span>Tanggal 2</span>
+                <input type="text" data-arr="texts.calendarNumbers" data-idx="1" />
+              </label>
+              <label class="field">
+                <span>Tanggal 3</span>
+                <input type="text" data-arr="texts.calendarNumbers" data-idx="2" />
+              </label>
+              <label class="field">
+                <span>Tanggal 4</span>
+                <input type="text" data-arr="texts.calendarNumbers" data-idx="3" />
+              </label>
+            </div>
+            <label class="field">
+              <span>Catatan di Dalam Lingkaran Merah</span>
+              <input type="text" data-path="texts.calendarNote" />
+            </label>
+          </div>
+        </div>
+
+        <!-- TAB: SLIDE 7-10 REFLECTIONS & BOMBSHELL -->
+        <div class="editor-panel" data-panel="editorial">
+          <div class="panel-header">
+            <h2>Slide 7–10: Refleksi, Artikel, Bombshell &amp; Marquee</h2>
+            <p>Sunting teks refleksi ulang tahun, artikel 2 kolom, spread pink Blonde Bombshell, dan teks berjalan.</p>
+          </div>
+
+          <div class="card">
+            <h3>Slide 7 — Birthday Reflections</h3>
+            <label class="field">
+              <span>Judul Refleksi</span>
+              <input type="text" data-path="texts.reflectionsTitle" />
+            </label>
+            <label class="field">
+              <span>Baris Teks Refleksi (1 baris per paragraf)</span>
+              <textarea rows="5" id="reflectionsTextarea"></textarea>
+            </label>
+          </div>
+
+          <div class="card">
+            <h3>Slide 8 — Artikel Editorial 2 Kolom</h3>
+            <div class="form-grid-2">
+              <label class="field">
+                <span>Huruf Awal Besar (Drop Cap)</span>
+                <input type="text" maxlength="2" data-path="texts.editorialDropcap" />
+              </label>
+            </div>
+            <label class="field">
+              <span>Kolom Kiri — Paragraf 1 (lanjutan setelah Drop Cap)</span>
+              <textarea rows="4" data-path="texts.editorialCol1P1"></textarea>
+            </label>
+            <label class="field">
+              <span>Kolom Kiri — Paragraf 2</span>
+              <textarea rows="4" data-path="texts.editorialCol1P2"></textarea>
+            </label>
+            <label class="field">
+              <span>Kolom Kanan — Paragraf 1</span>
+              <textarea rows="4" data-path="texts.editorialCol2P1"></textarea>
+            </label>
+            <label class="field">
+              <span>Kolom Kanan — Paragraf 2</span>
+              <textarea rows="4" data-path="texts.editorialCol2P2"></textarea>
+            </label>
+          </div>
+
+          <div class="card">
+            <h3>Slide 9–10 — Blonde Bombshell &amp; Ticker Banner</h3>
+            <div class="form-grid-2">
+              <label class="field">
+                <span>Teks Atas (Skrip)</span>
+                <input type="text" data-path="texts.bombshellTop" />
+              </label>
+              <label class="field">
+                <span>Teks Bawah (Bold)</span>
+                <input type="text" data-path="texts.bombshellBottom" />
+              </label>
+            </div>
+            <label class="field">
+              <span>Teks Marquee Berjalan (Slide 10)</span>
+              <input type="text" data-path="texts.tickerText" />
+            </label>
+          </div>
+        </div>
+
+        <!-- TAB: SLIDE 11-12 HER WORLD & LOVE LETTER -->
+        <div class="editor-panel" data-panel="world-letter">
+          <div class="panel-header">
+            <h2>Slide 11–12: Inside Her World &amp; Surat Cinta</h2>
+            <p>Edit tipografi kolase interaktif dan surat panjang di samping strip film 35mm.</p>
+          </div>
+
+          <div class="card">
+            <h3>Slide 11 — Judul Kolase Interaktif</h3>
+            <div class="form-grid-3">
+              <label class="field">
+                <span>Baris 1</span>
+                <input type="text" data-path="texts.worldTitle1" />
+              </label>
+              <label class="field">
+                <span>Baris 2 (Skrip)</span>
+                <input type="text" data-path="texts.worldTitle2" />
+              </label>
+              <label class="field">
+                <span>Baris 3 (Skrip)</span>
+                <input type="text" data-path="texts.worldTitle3" />
+              </label>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Slide 12 — Surat Panjang (Camera Roll Stack)</h3>
+            <label class="field">
+              <span>Isi Surat (pisahkan paragraf dengan Enter / baris kosong)</span>
+              <textarea rows="12" id="letterTextarea"></textarea>
+            </label>
+            <label class="field">
+              <span>Penutup / Tanda Tangan Surat</span>
+              <input type="text" data-path="texts.letterSignoff" />
+            </label>
+          </div>
+        </div>
+
+        <!-- TAB: SLIDE 13-14 10 THINGS I LOVE -->
+        <div class="editor-panel" data-panel="tenthings">
+          <div class="panel-header">
+            <h2>Slide 13–14: 10 Things I Love About You</h2>
+            <p>Ubah judul sampul buku catatan dan kelola daftar alasan tulisan tangan (bisa tambah, hapus, atau ubah urutan).</p>
+          </div>
+
+          <div class="card">
+            <h3>Slide 13 — Label Sampul Buku Catatan</h3>
+            <div class="form-grid-3">
+              <label class="field">
+                <span>Baris 1</span>
+                <input type="text" data-arr="texts.tenCoverLines" data-idx="0" />
+              </label>
+              <label class="field">
+                <span>Baris 2</span>
+                <input type="text" data-arr="texts.tenCoverLines" data-idx="1" />
+              </label>
+              <label class="field">
+                <span>Baris 3</span>
+                <input type="text" data-arr="texts.tenCoverLines" data-idx="2" />
+              </label>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head-row">
+              <h3>Slide 14 — Daftar Poin Tulisan Tangan</h3>
+              <button type="button" class="btn btn-sage btn-sm" id="addTenThingBtn">+ Tambah Poin</button>
+            </div>
+            <div class="ten-editor-list" id="tenEditorList"></div>
+            <label class="field" style="margin-top: 16px;">
+              <span>Teks Penutup Besar di Bawah Buku Catatan</span>
+              <input type="text" data-path="texts.notebookFooter" />
+            </label>
+          </div>
+        </div>
+
+        <!-- TAB: SLIDE 15-16 PHOTO ROLL & FOOTER -->
+        <div class="editor-panel" data-panel="roll-footer">
+          <div class="panel-header">
+            <h2>Slide 15–16: Photo Roll &amp; Paris Footer</h2>
+            <p>Edit caption tulisan tangan di rangkaian foto dan kutipan penutup pada halaman belakang majalah.</p>
+          </div>
+
+          <div class="card">
+            <h3>Slide 15 — Photo Roll Captions</h3>
+            <div class="form-grid-2">
+              <label class="field">
+                <span>Caption Foto 1</span>
+                <input type="text" data-path="texts.photoRollCaption1" />
+              </label>
+              <label class="field">
+                <span>Caption Foto 3 &amp; 4 (Bawah)</span>
+                <input type="text" data-path="texts.photoRollCaption3" />
+              </label>
+              <label class="field">
+                <span>Caption Foto 2 — Baris 1</span>
+                <input type="text" data-path="texts.photoRollCaption2Top" />
+              </label>
+              <label class="field">
+                <span>Caption Foto 2 — Baris 2</span>
+                <input type="text" data-path="texts.photoRollCaption2Bottom" />
+              </label>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Slide 16 — Kutipan &amp; Brand Footer</h3>
+            <div class="form-grid-3">
+              <label class="field">
+                <span>Kata Serif ("Trust")</span>
+                <input type="text" data-path="texts.footerQuoteSerif" />
+              </label>
+              <label class="field">
+                <span>Lanjutan Baris 1</span>
+                <input type="text" data-path="texts.footerQuoteHand1" />
+              </label>
+              <label class="field">
+                <span>Baris 2</span>
+                <input type="text" data-path="texts.footerQuoteHand2" />
+              </label>
+            </div>
+            <label class="field">
+              <span>Brand Bawah Footer</span>
+              <input type="text" data-path="texts.footerBrand" />
+            </label>
+          </div>
+        </div>
+
+        <!-- TAB: PHOTOS & MEDIA (DEFAULT ACTIVE) -->
+        <div class="editor-panel active" data-panel="photos">
+          <div class="panel-header">
+            <div class="panel-header-row">
+              <div>
+                <h2>Ganti Foto Majalah (21 Slot)</h2>
+                <p>Klik <strong>Ganti Foto</strong> atau <strong>seret &amp; lepas (drag &amp; drop)</strong> gambar langsung ke kartu mana saja. Setiap foto yang di-upload <strong>otomatis tersimpan</strong> ke majalah.</p>
+              </div>
+              <label class="btn btn-primary file-btn" title="Pilih banyak foto sekaligus untuk mengisi slot yang sedang tampil">
+                + Upload Banyak Foto
+                <input type="file" id="bulkUploadInput" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden />
+              </label>
+            </div>
+          </div>
+
+          <div class="photo-filter-bar" id="photoFilterBar">
+            <button type="button" class="filter-chip active" data-group="all">Semua (21)</button>
+            <button type="button" class="filter-chip" data-group="main">Cover &amp; Utama (5)</button>
+            <button type="button" class="filter-chip" data-group="stickers">Stiker Kolase (5)</button>
+            <button type="button" class="filter-chip" data-group="film">Strip Film 35mm (4)</button>
+            <button type="button" class="filter-chip" data-group="roll">Photo Roll &amp; Footer (7)</button>
+          </div>
+
+          <div class="photos-grid" id="photosGrid"></div>
+        </div>
+
+        <!-- TAB: UPLOADED MEDIA GALLERY -->
+        <div class="editor-panel" data-panel="gallery">
+          <div class="panel-header">
+            <div class="panel-header-row">
+              <div>
+                <h2>Galeri Foto Ter-upload</h2>
+                <p>Semua foto yang pernah kamu upload tersimpan di <code>assets/uploads/</code>. Bisa dipakai ulang ke slot mana saja atau dihapus.</p>
+              </div>
+              <label class="btn btn-sage file-btn">
+                + Upload ke Galeri
+                <input type="file" id="galleryUploadInput" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden />
+              </label>
+            </div>
+          </div>
+
+          <div class="gallery-grid" id="galleryGrid"></div>
+        </div>
+
+        <!-- TAB: THEME & COLORS -->
+        <div class="editor-panel" data-panel="theme">
+          <div class="panel-header">
+            <h2>Warna &amp; Tema Editorial</h2>
+            <p>Sesuaikan palet warna khas majalah dan lihat hasilnya langsung di Live Preview.</p>
+          </div>
+
+          <div class="card">
+            <h3>Palet Warna Majalah</h3>
+            <div class="color-grid">
+              <label class="color-field">
+                <span>Background Table of Contents (Slide 5)</span>
+                <div class="color-input-wrap">
+                  <input type="color" data-color="theme.tocBg" />
+                  <input type="text" data-path="theme.tocBg" />
+                </div>
+              </label>
+              <label class="color-field">
+                <span>Background Blonde Bombshell (Slide 9)</span>
+                <div class="color-input-wrap">
+                  <input type="color" data-color="theme.bombshellBg" />
+                  <input type="text" data-path="theme.bombshellBg" />
+                </div>
+              </label>
+              <label class="color-field">
+                <span>Teks Blonde Bombshell (Slide 9)</span>
+                <div class="color-input-wrap">
+                  <input type="color" data-color="theme.bombshellText" />
+                  <input type="text" data-path="theme.bombshellText" />
+                </div>
+              </label>
+              <label class="color-field">
+                <span>Warna Skrip Kue (Slide 4)</span>
+                <div class="color-input-wrap">
+                  <input type="color" data-color="theme.cakeTitleColor" />
+                  <input type="text" data-path="theme.cakeTitleColor" />
+                </div>
+              </label>
+              <label class="color-field">
+                <span>Warna Lingkaran Kalender (Slide 6)</span>
+                <div class="color-input-wrap">
+                  <input type="color" data-color="theme.calendarCircleColor" />
+                  <input type="text" data-path="theme.calendarCircleColor" />
+                </div>
+              </label>
+              <label class="color-field">
+                <span>Warna Marquee Banner (Slide 10)</span>
+                <div class="color-input-wrap">
+                  <input type="color" data-color="theme.tickerColor" />
+                  <input type="text" data-path="theme.tickerColor" />
+                </div>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB: SETTINGS & SECURITY -->
+        <div class="editor-panel" data-panel="settings">
+          <div class="panel-header">
+            <h2>Settings, Backup &amp; Keamanan</h2>
+            <p>Ubah password admin, ekspor/impor konfigurasi JSON, atau reset edisi ke template awal.</p>
+          </div>
+
+          <div class="card">
+            <h3>Ganti Password Admin</h3>
+            <form id="changePasswordForm" class="form-grid-2">
+              <label class="field">
+                <span>Password Lama</span>
+                <input type="password" id="oldPassword" required />
+              </label>
+              <label class="field">
+                <span>Password Baru (min. 4 karakter)</span>
+                <input type="password" id="newPassword" minlength="4" required />
+              </label>
+              <div class="card-actions" style="grid-column: 1 / -1;">
+                <button type="submit" class="btn btn-primary">Perbarui Password</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3>Backup &amp; Restore Data</h3>
+            <p class="helper-copy">Ekspor seluruh konfigurasi teks, warna, dan link foto menjadi file JSON, atau impor file backup sebelumnya.</p>
+            <div class="card-actions">
+              <button type="button" class="btn btn-outline" id="exportJsonBtn">Export JSON</button>
+              <label class="btn btn-outline file-btn">
+                Import JSON
+                <input type="file" id="importJsonInput" accept="application/json" hidden />
+              </label>
+              <button type="button" class="btn btn-danger-outline" id="resetDefaultBtn">Reset ke Default</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Live Preview Pane -->
+      <aside class="studio-preview" id="studioPreview">
+        <div class="preview-toolbar">
+          <span class="preview-label">Live Preview</span>
+          <button type="button" class="mini-link" id="reloadPreviewBtn">Refresh</button>
+        </div>
+        <div class="preview-stage">
+          <iframe
+            id="previewFrame"
+            src="/?preview=1"
+            title="Live Magazine Preview"
+          ></iframe>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="adminToast" role="status" aria-live="polite"></div>
+
+  <!-- Gallery Picker Modal (Choose existing uploaded photo for a slot) -->
+  <div class="modal-backdrop hidden" id="galleryPickerModal">
+    <div class="modal-card modal-wide">
+      <div class="card-head-row">
+        <h3 id="galleryPickerTitle">Pilih Foto dari Galeri</h3>
+        <button type="button" class="tiny-icon-btn" id="closeGalleryPicker" aria-label="Tutup">&times;</button>
+      </div>
+      <p class="helper-copy">Klik salah satu foto yang pernah kamu upload untuk langsung dipasang ke slot ini.</p>
+      <div class="gallery-picker-grid" id="galleryPickerGrid"></div>
+    </div>
+  </div>
+
+  <!-- New Edition Modal -->
+  <div class="modal-backdrop hidden" id="newEditionModal">
+    <div class="modal-card">
+      <h3>Buat Edisi Majalah Baru</h3>
+      <p class="helper-copy">Kamu bisa membuat beberapa edisi terpisah untuk orang yang berbeda, masing-masing dengan link unik.</p>
+      <form id="newEditionForm">
+        <label class="field">
+          <span>Nama Penerima / Judul Edisi</span>
+          <input type="text" id="newEditionTitle" placeholder="Contoh: Nadia 25th" required />
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="cancelNewEdition">Batal</button>
+          <button type="submit" class="btn btn-primary">Buat Edisi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="admin.js"></script>
+</body>
+</html>

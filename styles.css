@@ -1,0 +1,1872 @@
+/* ==========================================================================
+   BIRTHDAY TIMES — Digital Editorial Birthday e-Magazine
+   Faithful recreation of birthdaytimes.framer.website
+   ========================================================================== */
+
+:root {
+  --color-black: #000000;
+  --color-white: #ffffff;
+  --color-sage: #a6bc7c;
+  --color-pink: #ffc3e8;
+  --color-cream: #fce1c4;
+  --color-gold: rgb(227, 179, 7);
+  --color-red-ink: rgb(217, 41, 41);
+
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-script: "Inspiration", cursive;
+  --font-italiana: "Italiana", serif;
+  --font-hand: "Beth Ellen", cursive;
+  --font-sans-bold: "Instrument Sans", "Inter", sans-serif;
+  --font-inter: "Inter", sans-serif;
+  --font-public: "Public Sans", sans-serif;
+  --font-bevellier: "Bevellier", "Instrument Sans", sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  background-color: var(--color-white);
+  color: var(--color-black);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--font-serif);
+  overflow-x: hidden;
+  background: var(--color-white);
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.magazine-main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  overflow-x: clip;
+}
+
+.slide {
+  position: relative;
+  width: 100%;
+  overflow: clip;
+}
+
+.cover-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.linen-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ==========================================================================
+   ANIMATION UTILITIES (Per-character blur reveal, fade, zoom)
+   ========================================================================== */
+
+.blur-char {
+  display: inline-block;
+  opacity: 0.001;
+  filter: blur(10px);
+  transform: translateY(12px);
+  transition:
+    opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, filter, transform;
+}
+
+.blur-char.is-space {
+  width: 0.28em;
+}
+
+.is-visible .blur-char,
+.blur-chars.is-visible .blur-char {
+  opacity: 1;
+  filter: blur(0px);
+  transform: translateY(0);
+}
+
+.blur-word {
+  display: inline-block;
+  opacity: 0.001;
+  filter: blur(8px);
+  transform: translateY(10px);
+  transition:
+    opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.blur-words.is-visible .blur-word {
+  opacity: 1;
+  filter: blur(0px);
+  transform: translateY(0);
+}
+
+.reveal-fade-up {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal-fade-up.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.reveal-stagger {
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal-stagger.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.reveal-zoom-out {
+  opacity: 0;
+  transform: scale(1.4);
+  transition:
+    opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal-zoom-out.is-visible {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* ==========================================================================
+   SLIDE 1: HERO MAGAZINE COVER
+   ========================================================================== */
+
+.slide-hero {
+  height: 100vh;
+  min-height: 620px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #1a120d;
+}
+
+.hero-image-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(12px) scale(1.03);
+  transition:
+    opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hero-image-frame.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.hero-vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.25) 0%, transparent 32%),
+    linear-gradient(to top, rgba(0, 0, 0, 0.38) 0%, transparent 36%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.hero-top-stack {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.hero-birthday-wrap {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  padding-top: 6px;
+}
+
+.hero-birthday-title {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(36px, 9.8vw, 152px);
+  line-height: 1;
+  letter-spacing: 0.16em;
+  padding-left: 0.16em;
+  color: var(--color-white);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.hero-sub-row {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 clamp(24px, 6.8vw, 100px) 0 clamp(24px, 3.6vw, 50px);
+  margin-top: 4px;
+}
+
+.hero-sub-text {
+  font-family: var(--font-serif);
+  font-size: clamp(24px, 2.8vw, 40px);
+  line-height: 1.1;
+  color: var(--color-white);
+}
+
+.fade-up-delay {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.8s ease 0.45s, transform 0.8s ease 0.45s;
+}
+
+.hero-image-frame.is-visible .fade-up-delay {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.hero-bottom-stack {
+  position: absolute;
+  bottom: 28px;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 0 30px;
+  gap: 20px;
+}
+
+.hero-edition-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.hero-edition-title {
+  font-family: var(--font-serif);
+  font-size: clamp(26px, 2.8vw, 40px);
+  line-height: 1.15;
+  color: var(--color-white);
+}
+
+.hero-edition-copy {
+  font-family: var(--font-serif);
+  font-size: clamp(14px, 1.45vw, 20px);
+  line-height: 1.25;
+  color: var(--color-white);
+}
+
+.fade-right-delay {
+  opacity: 0;
+  transform: translateX(-14px);
+  transition: opacity 0.8s ease 0.6s, transform 0.8s ease 0.6s;
+}
+
+.hero-image-frame.is-visible .fade-right-delay {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.hero-barcode {
+  flex: none;
+  width: clamp(110px, 13vw, 187px);
+  aspect-ratio: 187 / 112;
+  transform: scale(0.92);
+  transform-origin: bottom right;
+}
+
+.hero-barcode img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ==========================================================================
+   SLIDE 2: ENVELOPE & 3D FLIP PHOTO CARD
+   ========================================================================== */
+
+.slide-envelope {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 190px 20px 0;
+}
+
+.envelope-main-frame {
+  position: relative;
+  z-index: 1;
+  width: 856px;
+  max-width: 100%;
+  height: 724px;
+  overflow: visible;
+}
+
+.envelope-body {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 610px;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.envelope-img {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.envelope-rainbow {
+  position: absolute;
+  bottom: 129px;
+  left: 175px;
+  width: 214px;
+  height: 145px;
+  border-radius: 20px;
+  z-index: 2;
+  transform: translateX(-20px) translateY(45px) rotate(-25deg);
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+  pointer-events: none;
+}
+
+.envelope-rainbow img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.envelope-star {
+  position: absolute;
+  top: calc(46.4% - 106px);
+  left: 462px;
+  width: 283px;
+  height: 212px;
+  z-index: 4;
+  transform: translateX(30px) translateY(50px) rotate(11deg);
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+  pointer-events: none;
+}
+
+.envelope-star img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Interactive 3D Flip Photo Card rising out of envelope */
+.flip-card-container {
+  position: absolute;
+  top: -62px;
+  left: calc(50% - 200px);
+  width: 400px;
+  height: 400px;
+  z-index: 3;
+  perspective: 1100px;
+  cursor: pointer;
+  transform: translateY(130px);
+  transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+  outline: none;
+}
+
+.slide-envelope.envelope-opened .flip-card-container {
+  transform: translateY(-20px);
+}
+
+.slide-envelope.envelope-opened .envelope-rainbow {
+  transform: translateX(-65px) translateY(-35px) rotate(-18deg);
+}
+
+.slide-envelope.envelope-opened .envelope-star {
+  transform: translateX(72px) translateY(-30px) rotate(18deg);
+}
+
+.flip-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: rotateY(10deg);
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.flip-card-container:hover .flip-card-inner,
+.flip-card-container.is-flipped .flip-card-inner {
+  transform: rotateY(180deg);
+}
+
+.flip-card-front,
+.flip-card-back {
+  position: absolute;
+  inset: 0;
+  border-radius: 48px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+  box-shadow: 0 20px 28px rgba(0, 0, 0, 0.12);
+}
+
+.flip-card-front {
+  transform: rotateY(0deg);
+  z-index: 2;
+}
+
+.flip-card-front img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  transform: scale(1.06);
+  transition: transform 0.6s ease;
+}
+
+.flip-card-container:hover .flip-card-front img {
+  transform: scale(1.1);
+}
+
+.flip-card-back {
+  background: var(--color-white);
+  transform: rotateY(180deg);
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.circle-big {
+  position: absolute;
+  width: 165px;
+  height: 165px;
+  border-radius: 50%;
+  border: 1px solid var(--color-black);
+}
+
+.circle-small {
+  position: absolute;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  border: 1px solid var(--color-black);
+}
+
+.circular-text-svg {
+  position: absolute;
+  width: 160px;
+  height: 160px;
+  animation: spinSlow 18s linear infinite;
+}
+
+.circular-text-svg text {
+  font-family: var(--font-public);
+  font-size: 7.4px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  fill: var(--color-black);
+}
+
+@keyframes spinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.envelope-stars-row {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  display: flex;
+  justify-content: flex-start;
+  padding-left: 24px;
+}
+
+.stars-effect-box {
+  width: 320px;
+  height: 234px;
+}
+
+.stars-effect-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  mix-blend-mode: multiply;
+}
+
+/* ==========================================================================
+   SLIDE 3: OWNERSHIP HEADLINE
+   ========================================================================== */
+
+.slide-headline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 56px 24px 96px;
+  text-align: center;
+}
+
+.headline-text {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-serif);
+  font-size: clamp(24px, 3.3vw, 45px);
+  line-height: 1.2;
+  color: var(--color-black);
+  letter-spacing: 0.02em;
+}
+
+/* ==========================================================================
+   SLIDE 4: BIRTHDAY CAKE
+   ========================================================================== */
+
+.slide-cake {
+  height: 100vh;
+  min-height: 600px;
+  background: #e9e7e4;
+}
+
+.cake-script-title {
+  position: absolute;
+  top: 52px;
+  left: 48%;
+  transform: translateX(-50%);
+  z-index: 2;
+  font-family: var(--font-script);
+  font-weight: 400;
+  font-size: clamp(58px, 7.2vw, 100px);
+  line-height: 1;
+  color: var(--color-gold);
+  white-space: nowrap;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.08);
+}
+
+.cake-script-title.reveal-fade-up {
+  transform: translate(-50%, 24px);
+}
+
+.cake-script-title.reveal-fade-up.is-visible {
+  transform: translate(-50%, 0);
+}
+
+/* ==========================================================================
+   SLIDE 5: TABLE OF CONTENTS (SAGE GREEN)
+   ========================================================================== */
+
+.slide-toc {
+  min-height: 100vh;
+  background-color: var(--color-sage);
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  padding: 60px clamp(24px, 3.5vw, 56px);
+  gap: 24px;
+}
+
+.toc-left {
+  width: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  color: var(--color-white);
+}
+
+.toc-title-serif {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(72px, 10.5vw, 150px);
+  line-height: 1;
+  color: var(--color-white);
+}
+
+.toc-title-script {
+  font-family: var(--font-script);
+  font-weight: 400;
+  font-size: clamp(76px, 10.5vw, 150px);
+  line-height: 0.18;
+  color: var(--color-white);
+  padding-left: 0.25em;
+  margin: 0.08em 0;
+}
+
+.toc-right {
+  width: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.toc-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 36px 24px;
+}
+
+.toc-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  color: var(--color-white);
+  font-family: var(--font-italiana);
+  transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+.toc-item:hover {
+  transform: translateX(6px);
+  opacity: 0.82;
+}
+
+.toc-num {
+  font-size: clamp(34px, 3.5vw, 50px);
+  line-height: 1;
+}
+
+.toc-label {
+  font-size: clamp(20px, 2.1vw, 30px);
+  line-height: 1.1;
+}
+
+/* ==========================================================================
+   SLIDE 6: CALENDAR WITH ANIMATED RED OVAL
+   ========================================================================== */
+
+.slide-calendar {
+  background: var(--color-white);
+  padding: 100px 24px 80px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.calendar-canvas {
+  position: relative;
+  width: 100%;
+  max-width: 1200px;
+  aspect-ratio: 1200 / 935;
+}
+
+.calendar-grid-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.cal-day,
+.cal-num {
+  position: absolute;
+  font-family: var(--font-script);
+  font-size: clamp(30px, 6.2vw, 80px);
+  line-height: 1;
+  color: var(--color-black);
+  white-space: nowrap;
+}
+
+.cal-mon {
+  top: 0;
+  left: 3.3%;
+}
+
+.cal-tue {
+  top: 0;
+  left: 48%;
+  transform: translateX(-50%);
+}
+
+.cal-wed {
+  top: 0;
+  left: 78.9%;
+}
+
+.cal-num-7 {
+  top: 16.36%;
+  left: 28.67%;
+}
+
+.cal-num-8 {
+  top: 16.36%;
+  left: 78.9%;
+}
+
+.cal-num-14 {
+  bottom: 14.97%;
+  left: 28.67%;
+}
+
+.cal-num-15 {
+  bottom: 14.97%;
+  left: 78.9%;
+}
+
+.cal-note {
+  position: absolute;
+  top: 37.65%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-script);
+  font-size: clamp(22px, 3.8vw, 50px);
+  line-height: 1;
+  color: var(--color-black);
+  white-space: nowrap;
+  text-align: center;
+}
+
+.cal-red-circle {
+  position: absolute;
+  top: 23.42%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 57.08%;
+  height: auto;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.cal-red-path {
+  stroke-dasharray: 1715;
+  stroke-dashoffset: 1715;
+  transition: stroke-dashoffset 2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cal-red-circle.is-drawn .cal-red-path {
+  stroke-dashoffset: 0;
+}
+
+/* ==========================================================================
+   SLIDE 7: BIRTHDAY REFLECTIONS
+   ========================================================================== */
+
+.slide-reflections {
+  width: 100%;
+  aspect-ratio: 1.0118;
+  max-height: 115vh;
+  min-height: 620px;
+  background: #0d0d0d;
+}
+
+.reflections-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.72) 0%,
+    rgba(0, 0, 0, 0.32) 40%,
+    rgba(0, 0, 0, 0.08) 70%
+  );
+  z-index: 1;
+  pointer-events: none;
+}
+
+.reflections-text-stack {
+  position: absolute;
+  bottom: clamp(36px, 6vw, 78px);
+  left: 0;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(28px, 5vw, 72px);
+  padding: 0 28px;
+  text-align: center;
+}
+
+.reflections-title {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(40px, 5.2vw, 70px);
+  line-height: 1;
+  color: var(--color-white);
+}
+
+.reflections-body {
+  max-width: 780px;
+  font-family: var(--font-serif);
+  font-size: clamp(15px, 1.4vw, 19px);
+  line-height: 1.45;
+  color: var(--color-white);
+}
+
+.reflections-body p {
+  margin-bottom: 4px;
+}
+
+/* ==========================================================================
+   SLIDE 8: EDITORIAL TWO-COLUMN ARTICLE
+   ========================================================================== */
+
+.slide-editorial-text {
+  background: var(--color-white);
+  padding: clamp(90px, 13vw, 200px) clamp(28px, 6vw, 80px) clamp(64px, 7vw, 100px);
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 36px;
+}
+
+.editorial-col {
+  flex: 1 1 0;
+  font-family: var(--font-serif);
+  font-size: 16.5px;
+  line-height: 1.5;
+  color: var(--color-black);
+  text-align: justify;
+}
+
+.editorial-dropcap-para,
+.editorial-para {
+  margin-bottom: 18px;
+}
+
+.editorial-dropcap {
+  font-family: var(--font-script);
+  font-size: 62px;
+  line-height: 0.72;
+  float: left;
+  padding-right: 6px;
+  padding-top: 4px;
+  color: var(--color-black);
+}
+
+/* ==========================================================================
+   SLIDE 9: BLONDE BOMBSHELL (BUBBLEGUM PINK)
+   ========================================================================== */
+
+.slide-bombshell {
+  height: 100vh;
+  min-height: 540px;
+  background-color: var(--color-pink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 20px;
+}
+
+.bombshell-script {
+  font-family: var(--font-script);
+  font-weight: 400;
+  font-size: clamp(90px, 14vw, 200px);
+  line-height: 0.9;
+  color: var(--color-cream);
+}
+
+.bombshell-bold {
+  font-family: var(--font-inter);
+  font-weight: 700;
+  font-size: clamp(60px, 10.5vw, 150px);
+  line-height: 0.95;
+  letter-spacing: -0.09em;
+  color: var(--color-cream);
+}
+
+/* ==========================================================================
+   SLIDE 10: IMAGE OF US + INFINITE MARQUEE TICKER
+   ========================================================================== */
+
+.slide-ticker-banner {
+  height: clamp(420px, 60vw, 800px);
+  background: #141414;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.marquee-overlay {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  overflow: hidden;
+  padding: 12px 0;
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  gap: 48px;
+  animation: marqueeScroll 22s linear infinite;
+}
+
+.marquee-track span {
+  font-family: var(--font-sans-bold);
+  font-weight: 700;
+  font-size: clamp(44px, 6vw, 80px);
+  letter-spacing: -0.07em;
+  line-height: 1;
+  color: var(--color-pink);
+  white-space: nowrap;
+  user-select: none;
+}
+
+@keyframes marqueeScroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ==========================================================================
+   SLIDE 11: INSIDE HER WORLD (DRAGGABLE CUTOUTS)
+   ========================================================================== */
+
+.slide-inside-world {
+  min-height: 100vh;
+  background: var(--color-white);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 80px clamp(24px, 4vw, 60px) 60px;
+}
+
+.world-heading-stack {
+  position: relative;
+  z-index: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  user-select: none;
+  pointer-events: none;
+}
+
+.world-inside {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(84px, 14vw, 200px);
+  line-height: 0.95;
+  color: var(--color-black);
+}
+
+.world-her {
+  font-family: var(--font-script);
+  font-weight: 400;
+  font-size: clamp(84px, 14vw, 200px);
+  line-height: 0.16;
+  width: 100%;
+  text-align: center;
+  color: var(--color-black);
+  margin: 0.08em 0;
+}
+
+.world-world {
+  font-family: var(--font-script);
+  font-weight: 400;
+  font-size: clamp(84px, 14vw, 200px);
+  line-height: 0.95;
+  color: var(--color-black);
+}
+
+.drag-hint {
+  position: absolute;
+  bottom: 24px;
+  right: clamp(24px, 4vw, 60px);
+  font-family: var(--font-public);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+.world-item {
+  position: absolute;
+  z-index: 2;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+  transition: filter 0.25s ease;
+  will-change: transform;
+}
+
+.world-item:hover {
+  filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.14));
+}
+
+.world-item.is-dragging {
+  cursor: grabbing;
+  filter: drop-shadow(0 24px 32px rgba(0, 0, 0, 0.22));
+}
+
+.world-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* Original Framer item positions (fluid percentages for crisp scaling) */
+.item-1 {
+  width: clamp(180px, 24vw, 340px);
+  height: clamp(180px, 24vw, 300px);
+  top: 10%;
+  left: 6%;
+  transform: rotate(9deg);
+}
+
+.item-2 {
+  width: clamp(190px, 25vw, 340px);
+  height: clamp(190px, 25vw, 300px);
+  bottom: 8%;
+  left: 3%;
+}
+
+.item-3 {
+  width: clamp(170px, 22vw, 310px);
+  height: clamp(170px, 22vw, 290px);
+  bottom: 10%;
+  left: 22%;
+}
+
+.item-4 {
+  width: clamp(170px, 22vw, 310px);
+  height: clamp(110px, 14vw, 200px);
+  top: 38%;
+  left: 28%;
+  transform: rotate(24deg);
+}
+
+.item-5 {
+  width: clamp(200px, 24vw, 330px);
+  height: clamp(220px, 26vw, 330px);
+  top: 6%;
+  left: 34%;
+}
+
+/* ==========================================================================
+   SLIDE 12: CAMERA ROLL STACK (LETTER + 35MM FILM STRIP)
+   ========================================================================== */
+
+.slide-camera-roll {
+  min-height: 100vh;
+  background: var(--color-white);
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: clamp(80px, 10vw, 150px) 0 clamp(80px, 8vw, 120px) clamp(24px, 3.5vw, 48px);
+  gap: 32px;
+}
+
+.letter-column {
+  width: 52%;
+  max-width: 680px;
+  font-family: var(--font-serif);
+  font-size: clamp(17px, 1.45vw, 20px);
+  line-height: 1.4;
+  color: var(--color-black);
+  z-index: 2;
+}
+
+.letter-column p {
+  margin-bottom: 6px;
+}
+
+.letter-signoff {
+  font-style: italic;
+  font-size: 1.15em;
+}
+
+.film-strip-assembly {
+  position: relative;
+  flex: none;
+  width: clamp(320px, 38vw, 520px);
+  aspect-ratio: 385 / 648;
+  margin-right: -36px;
+  transform: rotate(2deg);
+}
+
+.film-strip-overlay {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.film-photo {
+  position: absolute;
+  left: 26%;
+  width: 49%;
+  height: 19.6%;
+  z-index: 2;
+  overflow: hidden;
+  background: #111;
+}
+
+.film-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.film-photo-1 {
+  top: 6.4%;
+  left: 29.2%;
+  transform: rotate(3.2deg);
+}
+
+.film-photo-2 {
+  top: 29.2%;
+  left: 27.6%;
+  transform: rotate(3.2deg);
+}
+
+.film-photo-3 {
+  top: 52.1%;
+  left: 26%;
+  transform: rotate(3.2deg);
+}
+
+.film-photo-4 {
+  top: 74.9%;
+  left: 24.4%;
+  transform: rotate(3.2deg);
+}
+
+/* ==========================================================================
+   SLIDE 13: 10 THINGS I LOVE ABOUT YOU (NOTEBOOK COVER)
+   ========================================================================== */
+
+.slide-ten-cover {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  background: #f5e6d2;
+}
+
+.notebook-cover-img {
+  width: 100%;
+  height: auto;
+  max-height: 112vh;
+  object-fit: cover;
+}
+
+.ten-cover-label {
+  position: absolute;
+  top: 38.8%;
+  left: 47.6%;
+  transform: translate(-50%, -50%) rotate(2deg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  z-index: 2;
+  width: 30%;
+}
+
+.ten-cover-title {
+  font-family: var(--font-hand);
+  font-weight: 400;
+  font-size: clamp(20px, 3.5vw, 50px);
+  line-height: 1.15;
+  letter-spacing: -0.08em;
+  color: var(--color-black);
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   SLIDE 14: LINED NOTEBOOK PAPER (10 REASONS LIST)
+   ========================================================================== */
+
+.slide-notebook {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #f8f6ea;
+}
+
+.notebook-paper-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: left top;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.notebook-content {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  padding: clamp(64px, 8vw, 110px) clamp(28px, 5vw, 72px) clamp(64px, 8vw, 110px) clamp(44px, 18vw, 220px);
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
+}
+
+.notebook-list {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(22px, 2.6vw, 36px);
+  padding-left: 1.2em;
+  font-family: var(--font-hand);
+  font-size: clamp(16px, 1.75vw, 25px);
+  letter-spacing: -0.06em;
+  line-height: 1.45;
+  color: var(--color-black);
+}
+
+.notebook-list li {
+  padding-left: 8px;
+}
+
+.notebook-love-footer {
+  font-family: var(--font-hand);
+  font-size: clamp(28px, 3.6vw, 50px);
+  text-align: center;
+  color: var(--color-black);
+  letter-spacing: -0.04em;
+  margin-top: 12px;
+}
+
+/* ==========================================================================
+   SLIDE 15: PHOTO ROLL STACK
+   ========================================================================== */
+
+.slide-photo-roll {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  background: #111;
+}
+
+.photoroll-strip {
+  position: relative;
+  width: 100%;
+  height: 300px;
+  overflow: hidden;
+}
+
+.strip-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.strip-img-top {
+  object-position: center top;
+}
+
+.photoroll-caption-1 {
+  position: absolute;
+  top: 52px;
+  right: clamp(24px, 14vw, 240px);
+  font-family: var(--font-hand);
+  font-size: clamp(18px, 1.6vw, 21px);
+  letter-spacing: -0.08em;
+  line-height: 1.1;
+  color: var(--color-white);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+}
+
+.photoroll-caption-2 {
+  position: absolute;
+  top: 47%;
+  right: clamp(24px, 14vw, 240px);
+  transform: translateY(-50%);
+  font-family: var(--font-hand);
+  font-size: clamp(22px, 2.2vw, 30px);
+  letter-spacing: -0.08em;
+  line-height: 1.1;
+  color: var(--color-white);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+}
+
+.photoroll-split {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+}
+
+.photoroll-half {
+  flex: 1 1 0;
+  height: 300px;
+  overflow: hidden;
+}
+
+.photoroll-caption-bottom {
+  position: absolute;
+  bottom: 42px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  font-family: var(--font-hand);
+  font-size: clamp(18px, 1.6vw, 21px);
+  letter-spacing: -0.08em;
+  line-height: 1.1;
+  color: var(--color-white);
+  white-space: nowrap;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.55);
+}
+
+.photoroll-full {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  min-height: 560px;
+  overflow: hidden;
+}
+
+/* ==========================================================================
+   SLIDE 16: FOOTER STACK (PARIS FRAME WITHIN FRAME)
+   ========================================================================== */
+
+.slide-footer {
+  height: clamp(760px, 115vw, 1620px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #1b1716;
+}
+
+.footer-inner-frame {
+  position: relative;
+  z-index: 2;
+  width: 75%;
+  height: 75%;
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+}
+
+.footer-inner-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.42) 0%,
+    rgba(0, 0, 0, 0.14) 55%,
+    transparent 100%
+  );
+  z-index: 1;
+  pointer-events: none;
+}
+
+.footer-quote-wrap {
+  position: absolute;
+  bottom: clamp(48px, 16%, 240px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  width: 92%;
+  text-align: center;
+  color: var(--color-white);
+}
+
+.footer-quote-line-1 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(28px, 5.6vw, 90px);
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  color: var(--color-white);
+  white-space: nowrap;
+}
+
+.quote-handwritten,
+.footer-quote-line-2 {
+  font-family: var(--font-hand);
+  font-weight: 400;
+  font-size: clamp(26px, 5.2vw, 84px);
+  line-height: 1.1;
+  letter-spacing: -0.08em;
+  color: var(--color-white);
+  white-space: nowrap;
+}
+
+.footer-brand {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  font-family: var(--font-bevellier);
+  font-size: clamp(22px, 3.5vw, 50px);
+  letter-spacing: -0.06em;
+  line-height: 1;
+  color: var(--color-white);
+  white-space: nowrap;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.45);
+}
+
+/* ==========================================================================
+   DISCREET PERSONALIZE FAB & SLIDE-OVER DRAWER
+   ========================================================================== */
+
+.customize-fab {
+  position: fixed;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 900;
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  padding: 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(18, 18, 18, 0.68);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--color-white);
+  font-family: var(--font-public);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  transition: transform 0.25s ease, background 0.25s ease, padding 0.25s ease, gap 0.25s ease;
+}
+
+.customize-fab span {
+  max-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  opacity: 0;
+  transition: max-width 0.28s ease, opacity 0.22s ease;
+}
+
+.customize-fab:hover {
+  transform: translateY(-50%) scale(1.03);
+  background: rgba(18, 18, 18, 0.94);
+  padding: 10px 15px;
+  gap: 8px;
+}
+
+.customize-fab:hover span {
+  max-width: 90px;
+  opacity: 1;
+}
+
+.customizer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  background: rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(3px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.customizer-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.customizer-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 960;
+  width: min(360px, 92vw);
+  background: #faf9f6;
+  color: #111;
+  padding: 28px 24px;
+  box-shadow: -12px 0 40px rgba(0, 0, 0, 0.18);
+  transform: translateX(105%);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  font-family: var(--font-public);
+}
+
+.customizer-drawer.is-open {
+  transform: translateX(0);
+}
+
+.customizer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.customizer-header h3 {
+  font-family: var(--font-serif);
+  font-size: 28px;
+  font-weight: 400;
+}
+
+.customizer-close {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  background: transparent;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.customizer-desc {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #555;
+}
+
+.customizer-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.customizer-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #444;
+}
+
+.customizer-form input {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(0, 0, 0, 0.16);
+  background: #fff;
+  font-family: var(--font-public);
+  font-size: 14px;
+  color: #111;
+}
+
+.customizer-form input:focus {
+  outline: 2px solid var(--color-sage);
+  border-color: transparent;
+}
+
+.customizer-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.customizer-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.btn-primary,
+.btn-secondary,
+.btn-ghost {
+  padding: 11px 16px;
+  border-radius: 10px;
+  font-family: var(--font-public);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  transition: opacity 0.2s ease, transform 0.15s ease;
+}
+
+.btn-primary {
+  background: #111;
+  color: #fff;
+}
+
+.btn-secondary {
+  background: var(--color-sage);
+  color: #fff;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: #555;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+}
+
+.btn-primary:hover,
+.btn-secondary:hover,
+.btn-ghost:hover {
+  opacity: 0.9;
+}
+
+.customizer-toast {
+  font-size: 12px;
+  color: #2f6b2f;
+  min-height: 18px;
+}
+
+/* ==========================================================================
+   RESPONSIVE BREAKPOINTS (Tablet & Mobile)
+   ========================================================================== */
+
+@media (max-width: 1024px) {
+  .slide-toc {
+    flex-direction: column;
+    gap: 56px;
+    padding: 80px 32px;
+  }
+
+  .toc-left,
+  .toc-right {
+    width: 100%;
+  }
+
+  .envelope-main-frame {
+    height: 600px;
+    max-width: 680px;
+  }
+
+  .envelope-body {
+    height: 500px;
+  }
+
+  .flip-card-container {
+    width: 300px;
+    height: 300px;
+    left: calc(50% - 150px);
+  }
+
+  .envelope-rainbow {
+    width: 160px;
+    height: 110px;
+    left: 110px;
+    bottom: 110px;
+  }
+
+  .envelope-star {
+    width: 200px;
+    height: 150px;
+    left: auto;
+    right: 60px;
+  }
+
+  .slide-editorial-text {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .slide-camera-roll {
+    flex-direction: column;
+    padding: 80px 28px;
+    align-items: center;
+  }
+
+  .letter-column {
+    width: 100%;
+    max-width: 680px;
+  }
+
+  .film-strip-assembly {
+    margin-right: 0;
+    width: min(380px, 90vw);
+  }
+}
+
+@media (max-width: 640px) {
+  .hero-sub-row {
+    padding: 0 20px;
+  }
+
+  .hero-bottom-stack {
+    flex-direction: column;
+    align-items: flex-start;
+    bottom: 20px;
+    padding: 0 20px;
+  }
+
+  .hero-barcode {
+    align-self: flex-end;
+    width: 120px;
+  }
+
+  .slide-envelope {
+    padding-top: 120px;
+  }
+
+  .envelope-main-frame {
+    height: 440px;
+  }
+
+  .envelope-body {
+    height: 360px;
+  }
+
+  .flip-card-container {
+    width: 220px;
+    height: 220px;
+    left: calc(50% - 110px);
+    top: -40px;
+  }
+
+  .flip-card-front,
+  .flip-card-back {
+    border-radius: 32px;
+  }
+
+  .circle-big {
+    width: 124px;
+    height: 124px;
+  }
+
+  .circle-small {
+    width: 70px;
+    height: 70px;
+  }
+
+  .circular-text-svg {
+    width: 120px;
+    height: 120px;
+  }
+
+  .envelope-rainbow {
+    width: 110px;
+    height: 80px;
+    left: 24px;
+    bottom: 70px;
+  }
+
+  .envelope-star {
+    width: 135px;
+    height: 100px;
+    right: 16px;
+  }
+
+  .stars-effect-box {
+    width: 190px;
+    height: 140px;
+  }
+
+  .toc-grid {
+    gap: 24px 16px;
+  }
+
+  .slide-inside-world {
+    min-height: 760px;
+    justify-content: flex-start;
+    padding-top: 48px;
+  }
+
+  .item-1 { width: 150px; height: 150px; top: 38%; left: 4%; }
+  .item-2 { width: 160px; height: 160px; bottom: 8%; left: 4%; }
+  .item-3 { width: 150px; height: 150px; bottom: 6%; left: 44%; }
+  .item-4 { width: 165px; height: 110px; top: 54%; left: 44%; }
+  .item-5 { width: 170px; height: 190px; top: 34%; right: 2%; }
+
+  .photoroll-strip,
+  .photoroll-half {
+    height: 220px;
+  }
+
+  .photoroll-split {
+    flex-direction: column;
+  }
+
+  .photoroll-caption-1,
+  .photoroll-caption-2 {
+    right: 20px;
+  }
+
+  .notebook-content {
+    padding: 56px 24px 56px 18%;
+  }
+
+  .customize-fab span {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce), print {
+  .blur-char,
+  .blur-word,
+  .reveal-fade-up,
+  .reveal-stagger,
+  .reveal-zoom-out {
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .cal-red-path {
+    stroke-dashoffset: 0 !important;
+  }
+
+  .flip-card-back {
+    display: none !important;
+  }
+
+  .customize-fab,
+  .customizer-drawer,
+  .customizer-backdrop {
+    display: none !important;
+  }
+
+  .marquee-track,
+  .circular-text-svg {
+    animation: none;
+  }
+}
