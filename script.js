@@ -577,15 +577,21 @@
 
     const syncUI = (playing) => {
       player.classList.toggle("is-playing", playing);
+      player.classList.toggle("is-waiting", !playing && !userManuallyPaused);
       btn.setAttribute("aria-pressed", String(playing));
       if (stateEl) {
-        stateEl.textContent = playing ? "Now playing" : "Tap anywhere to play";
+        stateEl.textContent = playing
+          ? "Now playing"
+          : userManuallyPaused
+            ? "Paused • Tap to play"
+            : "Tap anywhere to play ♪";
       }
     };
 
     const tryPlay = () => {
       if (player.classList.contains("is-hidden") || userManuallyPaused) return;
       applyStartTime();
+      audio.muted = false;
       const p = audio.play();
       if (p && typeof p.then === "function") {
         p.then(() => {
@@ -601,7 +607,15 @@
       }
     };
 
-    const unlockEvents = ["touchstart", "touchend", "pointerdown", "mousedown", "click", "keydown"];
+    const unlockEvents = [
+      "pointerdown",
+      "pointerup",
+      "touchstart",
+      "touchend",
+      "mousedown",
+      "click",
+      "keydown",
+    ];
     function cleanupUnlockListeners() {
       unlockEvents.forEach((ev) => document.removeEventListener(ev, unlock));
     }
@@ -611,6 +625,7 @@
       if (audio.paused) {
         userManuallyPaused = false;
         applyStartTime();
+        audio.muted = false;
         audio.play().then(() => {
           syncUI(true);
           cleanupUnlockListeners();
@@ -623,6 +638,7 @@
     });
 
     audio.addEventListener("loadedmetadata", applyStartTime);
+    audio.addEventListener("loadeddata", tryPlay, { once: true });
     audio.addEventListener("play", () => syncUI(true));
     audio.addEventListener("pause", () => syncUI(false));
     audio.addEventListener("canplay", tryPlay, { once: true });
