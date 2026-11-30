@@ -121,7 +121,8 @@
   },
   "audio": {
     "enabled": true,
-    "src": "assets/audio/every-breath-you-take.m4a",
-    "title": "Every Breath You Take — The Police"
+    "src": "assets/audio/every-breath-you-take.mp3",
+    "title": "Every Breath You Take — The Police",
+    "startTime": 0
   }
 }

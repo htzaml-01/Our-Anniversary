@@ -274,8 +274,12 @@
       if (titleEl && cfg.audio.title) {
         titleEl.textContent = cfg.audio.title;
       }
-      if (audioEl && cfg.audio.src && audioEl.getAttribute("src") !== cfg.audio.src) {
-        audioEl.setAttribute("src", cfg.audio.src);
+      if (audioEl) {
+        audioEl.dataset.startTime = String(Number(cfg.audio.startTime) || 0);
+        if (cfg.audio.src && audioEl.getAttribute("src") !== cfg.audio.src) {
+          audioEl.setAttribute("src", cfg.audio.src);
+          audioEl.load();
+        }
       }
     }
 
@@ -561,17 +565,27 @@
     }
 
     let userManuallyPaused = false;
+    let appliedInitialSeek = false;
+
+    const applyStartTime = () => {
+      const startSec = Number(audio.dataset.startTime || 0);
+      if (!appliedInitialSeek && startSec > 0 && audio.duration && startSec < audio.duration - 1) {
+        audio.currentTime = startSec;
+        appliedInitialSeek = true;
+      }
+    };
 
     const syncUI = (playing) => {
       player.classList.toggle("is-playing", playing);
       btn.setAttribute("aria-pressed", String(playing));
       if (stateEl) {
-        stateEl.textContent = playing ? "Now playing" : "Tap to play song";
+        stateEl.textContent = playing ? "Now playing" : "Tap anywhere to play";
       }
     };
 
     const tryPlay = () => {
       if (player.classList.contains("is-hidden") || userManuallyPaused) return;
+      applyStartTime();
       const p = audio.play();
       if (p && typeof p.then === "function") {
         p.then(() => {
@@ -596,6 +610,7 @@
       e.stopPropagation();
       if (audio.paused) {
         userManuallyPaused = false;
+        applyStartTime();
         audio.play().then(() => {
           syncUI(true);
           cleanupUnlockListeners();
@@ -607,9 +622,12 @@
       }
     });
 
+    audio.addEventListener("loadedmetadata", applyStartTime);
     audio.addEventListener("play", () => syncUI(true));
     audio.addEventListener("pause", () => syncUI(false));
     audio.addEventListener("canplay", tryPlay, { once: true });
+    audio.addEventListener("canplaythrough", tryPlay, { once: true });
+    window.addEventListener("load", tryPlay, { once: true });
 
     // Immediate autoplay attempt; if browser blocks unmuted autoplay before gesture,
     // start seamlessly on the very first touch, click, or key press anywhere.

@@ -26,12 +26,19 @@ META_PATH = DATA_DIR / "editions-meta.json"
 
 MAX_BODY_BYTES = 16 * 1024 * 1024  # 16 MB for image uploads
 
-ALLOWED_IMAGE_EXTS = {
+ALLOWED_MEDIA_EXTS = {
     "image/jpeg": ".jpg",
     "image/jpg": ".jpg",
     "image/png": ".png",
     "image/webp": ".webp",
     "image/gif": ".gif",
+    "audio/mpeg": ".mp3",
+    "audio/mp3": ".mp3",
+    "audio/mp4": ".m4a",
+    "audio/x-m4a": ".m4a",
+    "audio/aac": ".aac",
+    "audio/ogg": ".ogg",
+    "audio/wav": ".wav",
 }
 
 
@@ -229,14 +236,14 @@ class AnniversaryTimesHandler(SimpleHTTPRequestHandler):
             if data is None:
                 return
             data_url = str(data.get("dataUrl", ""))
-            orig_name = str(data.get("filename", "photo"))
-            match = re.match(r"^data:(image/[a-zA-Z0-9.+-]+);base64,(.+)$", data_url, re.S)
+            orig_name = str(data.get("filename", "media"))
+            match = re.match(r"^data:((?:image|audio)/[a-zA-Z0-9.+-]+);base64,(.+)$", data_url, re.S)
             if not match:
-                return self.send_json({"error": "Format gambar tidak valid."}, 400)
+                return self.send_json({"error": "Format file tidak valid."}, 400)
             mime, b64_data = match.group(1).lower(), match.group(2)
-            ext = ALLOWED_IMAGE_EXTS.get(mime)
+            ext = ALLOWED_MEDIA_EXTS.get(mime)
             if not ext:
-                return self.send_json({"error": f"Tipe gambar {mime} tidak didukung. Gunakan JPG, PNG, WEBP, atau GIF."}, 400)
+                return self.send_json({"error": f"Tipe file {mime} tidak didukung."}, 400)
             try:
                 binary = base64.b64decode(b64_data)
             except Exception:

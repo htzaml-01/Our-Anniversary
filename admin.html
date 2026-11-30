@@ -170,7 +170,13 @@
                 </select>
               </label>
             </div>
-            <p class="helper-copy">File lagu saat ini: <code>assets/audio/every-breath-you-take.m4a</code></p>
+            <p class="helper-copy">File lagu saat ini: <code id="currentAudioSrc">assets/audio/every-breath-you-take.mp3</code></p>
+            <div class="card-actions">
+              <label class="btn btn-outline btn-sm file-btn" id="uploadAudioBtnLabel">
+                Ganti / Upload Lagu (.mp3 / .m4a)
+                <input type="file" id="uploadAudioInput" accept="audio/*" hidden />
+              </label>
+            </div>
           </div>
 
           <div class="card stats-card">

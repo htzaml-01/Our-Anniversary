@@ -449,6 +449,10 @@
     if (audioSel) {
       audioSel.value = config.audio?.enabled === false ? "false" : "true";
     }
+    const audioSrcEl = $("#currentAudioSrc");
+    if (audioSrcEl) {
+      audioSrcEl.textContent = config.audio?.src || "assets/audio/every-breath-you-take.mp3";
+    }
 
     renderTocEditor();
     renderTenThingsEditor();
@@ -1059,9 +1063,43 @@
   const audioSelEl = $("#audioEnabledSelect");
   if (audioSelEl) {
     audioSelEl.addEventListener("change", (e) => {
-      if (!config.audio) config.audio = { src: "assets/audio/every-breath-you-take.m4a", title: "Every Breath You Take — The Police" };
+      if (!config.audio) config.audio = { src: "assets/audio/every-breath-you-take.mp3", title: "Every Breath You Take — The Police", startTime: 0 };
       config.audio.enabled = e.target.value === "true";
       onConfigMutated();
+    });
+  }
+
+  const uploadAudioInput = $("#uploadAudioInput");
+  if (uploadAudioInput) {
+    uploadAudioInput.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      uploadAudioInput.value = "";
+      if (!file) return;
+      const lbl = $("#uploadAudioBtnLabel");
+      const origText = lbl.childNodes[0].textContent;
+      lbl.childNodes[0].textContent = "Uploading lagu... ";
+      try {
+        const dataUrl = await readFileAsDataUrl(file);
+        let url = dataUrl;
+        if (storageMode !== "static") {
+          const uploaded = await api("/api/upload", {
+            method: "POST",
+            body: JSON.stringify({ filename: file.name, dataUrl }),
+          });
+          url = uploaded.url;
+        }
+        if (!config.audio) config.audio = { enabled: true, startTime: 0 };
+        config.audio.src = url;
+        config.audio.title = file.name.replace(/\.[^.]+$/, "");
+        populateAllFields();
+        pushLivePreview();
+        await saveCurrentConfig(true);
+        showToast("Lagu berhasil diganti & langsung tersimpan!");
+      } catch (err) {
+        showToast(`Gagal upload lagu: ${err.message}`);
+      } finally {
+        lbl.childNodes[0].textContent = origText;
+      }
     });
   }
 
