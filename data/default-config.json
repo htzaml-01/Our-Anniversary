@@ -92,6 +92,8 @@
   "images": {
     "heroCover": "assets/images/hero-cover.jpg",
     "envelopePhoto": "assets/images/envelope-photo.jpg",
+    "envRainbow": "assets/images/rainbow-sticker.png",
+    "envStar": "assets/images/star-sticker.png",
     "cakePhoto": "assets/images/cake-photo.jpg",
     "reflectionsBg": "assets/images/reflections-bg.jpg",
     "coupleBanner": "assets/images/couple-banner.jpg",

@@ -10,6 +10,8 @@
     { key: "reflectionsBg", group: "main", label: "Background Reflections", slide: "Slide 7", scroll: "#reflections", defaultUrl: "assets/images/reflections-bg.jpg", defaultPos: "center center" },
     { key: "coupleBanner", group: "main", label: "Foto Banner Marquee", slide: "Slide 10", scroll: "#ticker", defaultUrl: "assets/images/couple-banner.jpg", defaultPos: "center center" },
 
+    { key: "envRainbow", group: "stickers", label: "Stiker Amplop — Pelangi", slide: "Slide 2", scroll: "#envelope", sticker: true, defaultUrl: "assets/images/rainbow-sticker.png" },
+    { key: "envStar", group: "stickers", label: "Stiker Amplop — Bintang", slide: "Slide 2", scroll: "#envelope", sticker: true, defaultUrl: "assets/images/star-sticker.png" },
     { key: "item1", group: "stickers", label: "Stiker 1 (Parfum)", slide: "Slide 11", scroll: "#insideherworld", sticker: true, defaultUrl: "assets/images/item-perfume.png" },
     { key: "item2", group: "stickers", label: "Stiker 2 (Tas)", slide: "Slide 11", scroll: "#insideherworld", sticker: true, defaultUrl: "assets/images/item-bag.png" },
     { key: "item3", group: "stickers", label: "Stiker 3 (Kamera)", slide: "Slide 11", scroll: "#insideherworld", sticker: true, defaultUrl: "assets/images/item-camera.png" },
@@ -507,12 +509,14 @@
 
     const slots = getFilteredSlots();
     slots.forEach((slot) => {
-      const currentUrl = config.images?.[slot.key] || slot.defaultUrl;
+      const rawVal = config.images ? config.images[slot.key] : undefined;
+      const isRemoved = rawVal === "" || rawVal === null;
+      const currentUrl = isRemoved ? "" : rawVal || slot.defaultUrl;
       const currentPos = config.imagePositions?.[slot.key] || slot.defaultPos || "center center";
-      const isCustom = currentUrl !== slot.defaultUrl;
+      const isCustom = !isRemoved && currentUrl !== slot.defaultUrl;
 
       const card = document.createElement("div");
-      card.className = "photo-card";
+      card.className = `photo-card${isRemoved ? " is-removed" : ""}`;
 
       // Thumbnail + Drag & Drop Zone
       const thumbWrap = document.createElement("div");
@@ -522,9 +526,17 @@
       thumbWrap.addEventListener("click", () => scrollPreviewTo(slot.scroll));
 
       const img = document.createElement("img");
-      img.src = currentUrl;
-      img.alt = slot.label;
-      if (!slot.sticker) img.style.objectPosition = currentPos;
+      if (isRemoved) {
+        const placeholder = document.createElement("div");
+        placeholder.className = "photo-removed-placeholder";
+        placeholder.innerHTML = `<span>&#128683;</span>${slot.sticker ? "Stiker dihapus" : "Foto dihapus"}`;
+        thumbWrap.appendChild(placeholder);
+      } else {
+        img.src = currentUrl;
+        img.alt = slot.label;
+        if (!slot.sticker) img.style.objectPosition = currentPos;
+        thumbWrap.appendChild(img);
+      }
 
       const tag = document.createElement("span");
       tag.className = "photo-slide-tag";
@@ -534,9 +546,14 @@
       dropOverlay.className = "photo-drop-overlay";
       dropOverlay.textContent = "Lepas foto di sini!";
 
-      thumbWrap.append(img, tag, dropOverlay);
+      thumbWrap.append(tag, dropOverlay);
 
-      if (isCustom) {
+      if (isRemoved) {
+        const badge = document.createElement("span");
+        badge.className = "photo-custom-badge is-deleted";
+        badge.textContent = "Dihapus";
+        thumbWrap.appendChild(badge);
+      } else if (isCustom) {
         const badge = document.createElement("span");
         badge.className = "photo-custom-badge";
         badge.textContent = "Foto Custom";
@@ -556,7 +573,7 @@
 
       const uploadLabel = document.createElement("label");
       uploadLabel.className = "btn btn-sage btn-sm file-btn";
-      uploadLabel.textContent = "Ganti Foto";
+      uploadLabel.textContent = isRemoved ? "Pasang Foto" : "Ganti Foto";
 
       const fileInput = document.createElement("input");
       fileInput.type = "file";
@@ -577,7 +594,7 @@
           showToast(`"${slot.label}" diganti & langsung tersimpan!`);
         } catch (err) {
           showToast(`Gagal upload: ${err.message}`);
-          uploadLabel.textContent = "Ganti Foto";
+          uploadLabel.textContent = isRemoved ? "Pasang Foto" : "Ganti Foto";
         }
       }
 
@@ -614,11 +631,27 @@
       galleryBtn.textContent = "Galeri";
       galleryBtn.addEventListener("click", () => openGalleryPicker(slot));
 
+      const deleteBtn = document.createElement("button");
+      deleteBtn.type = "button";
+      deleteBtn.className = "btn btn-danger-outline btn-sm";
+      deleteBtn.textContent = "Hapus";
+      deleteBtn.disabled = isRemoved;
+      deleteBtn.title = slot.sticker ? "Hapus stiker dari halaman majalah" : "Hapus gambar dari slot ini";
+      deleteBtn.addEventListener("click", async () => {
+        if (!config.images) config.images = {};
+        config.images[slot.key] = "";
+        pushLivePreview();
+        scrollPreviewTo(slot.scroll);
+        await saveCurrentConfig(true);
+        renderPhotosGrid();
+        showToast(`"${slot.label}" dihapus dari majalah!`);
+      });
+
       const resetBtn = document.createElement("button");
       resetBtn.type = "button";
       resetBtn.className = "btn btn-ghost btn-sm";
-      resetBtn.textContent = "Reset";
-      resetBtn.disabled = !isCustom;
+      resetBtn.textContent = isRemoved ? "Pulihkan" : "Default";
+      resetBtn.disabled = !isCustom && !isRemoved;
       resetBtn.addEventListener("click", async () => {
         config.images[slot.key] = slot.defaultUrl;
         if (config.imagePositions) delete config.imagePositions[slot.key];
@@ -626,14 +659,14 @@
         scrollPreviewTo(slot.scroll);
         await saveCurrentConfig(true);
         renderPhotosGrid();
-        showToast(`"${slot.label}" dikembalikan ke foto default.`);
+        showToast(`"${slot.label}" dikembalikan ke default.`);
       });
 
-      actions.append(uploadLabel, galleryBtn, resetBtn);
+      actions.append(uploadLabel, galleryBtn, deleteBtn, resetBtn);
       body.append(title, actions);
 
-      // Focal Point Position selector (for non-sticker photos)
-      if (!slot.sticker) {
+      // Focal Point Position selector (for non-sticker visible photos)
+      if (!slot.sticker && !isRemoved) {
         const focalRow = document.createElement("div");
         focalRow.className = "focal-row";
 
@@ -671,16 +704,16 @@
       urlInput.type = "text";
       urlInput.className = "photo-url-input";
       urlInput.value = currentUrl;
-      urlInput.placeholder = "Atau tempel link URL gambar...";
+      urlInput.placeholder = isRemoved ? "Slot kosong (dihapus) — tempel URL atau klik Pulihkan" : "Atau tempel link URL gambar...";
       urlInput.addEventListener("change", async () => {
-        const val = urlInput.value.trim() || slot.defaultUrl;
+        const val = urlInput.value.trim();
         config.images[slot.key] = val;
-        img.src = val;
+        if (val) img.src = val;
         pushLivePreview();
         scrollPreviewTo(slot.scroll);
         await saveCurrentConfig(true);
         renderPhotosGrid();
-        showToast(`URL "${slot.label}" diperbarui & disimpan!`);
+        showToast(val ? `URL "${slot.label}" diperbarui & disimpan!` : `"${slot.label}" dihapus dari majalah!`);
       });
       body.appendChild(urlInput);
 

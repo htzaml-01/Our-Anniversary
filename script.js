@@ -224,18 +224,42 @@
       });
     }
 
-    // 3k. Images across all 16 slides + focal positions
+    // 3k. Images across all 16 slides + focal positions (supports deleted/hidden assets when src === "")
     if (cfg.images) {
       document.querySelectorAll("[data-cfg-img]").forEach((img) => {
         const key = img.getAttribute("data-cfg-img");
         const src = cfg.images[key];
-        if (src) {
+        const isDeleted = src === "" || src === null;
+
+        const worldItem = img.closest(".world-item, .envelope-rainbow, .envelope-star");
+        const rollStrip = img.closest(".photoroll-strip, .photoroll-full, .photoroll-half");
+        const filmSlot = img.closest(".film-photo");
+
+        if (isDeleted) {
+          img.style.display = "none";
+          img.removeAttribute("src");
+          if (worldItem) worldItem.style.display = "none";
+          if (rollStrip) rollStrip.style.display = "none";
+          if (filmSlot) filmSlot.style.background = "#111";
+        } else if (src) {
+          img.style.display = "";
           img.setAttribute("src", src);
+          if (worldItem) worldItem.style.display = "";
+          if (rollStrip) rollStrip.style.display = "";
         }
+
         const pos = cfg.imagePositions && cfg.imagePositions[key];
         if (pos) {
           img.style.objectPosition = pos;
         }
+      });
+
+      // Hide Slide 15 split row if both halves were deleted
+      document.querySelectorAll(".photoroll-split").forEach((split) => {
+        const visibleHalves = Array.from(split.querySelectorAll(".photoroll-half")).filter(
+          (h) => h.style.display !== "none"
+        );
+        split.style.display = visibleHalves.length === 0 ? "none" : "";
       });
     }
 
