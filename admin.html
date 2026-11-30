@@ -15,42 +15,9 @@
 <body>
 
   <!-- =========================================================
-       LOGIN GATE
+       ADMIN STUDIO SHELL (DIRECT ACCESS, NO PASSWORD)
        ========================================================= -->
-  <div class="login-screen" id="loginScreen">
-    <div class="login-card">
-      <div class="login-badge">EDITORIAL CMS</div>
-      <h1 class="login-title">ANNIVERSARY TIMES</h1>
-      <p class="login-subtitle">Admin Studio edisi 1st Anniversary Azzam &amp; Renra (22 November) — kelola foto, teks, dan tema majalah.</p>
-
-      <form class="login-form" id="loginForm">
-        <label class="field">
-          <span>Password Admin</span>
-          <input
-            type="password"
-            id="loginPassword"
-            placeholder="Masukkan password admin..."
-            autocomplete="current-password"
-            required
-          />
-        </label>
-        <p class="login-error" id="loginError" role="alert"></p>
-        <button type="submit" class="btn btn-primary btn-block" id="loginSubmit">
-          Masuk ke Dashboard
-        </button>
-      </form>
-
-      <p class="login-hint">
-        Password default: <code>admin123</code> (bisa diganti di menu <strong>Settings</strong>).
-      </p>
-      <a href="/" class="login-back-link">&larr; Kembali ke Majalah Publik</a>
-    </div>
-  </div>
-
-  <!-- =========================================================
-       ADMIN STUDIO SHELL
-       ========================================================= -->
-  <div class="studio-shell hidden" id="studioShell">
+  <div class="studio-shell" id="studioShell">
     <!-- Top Header -->
     <header class="studio-topbar">
       <div class="topbar-left">
@@ -137,15 +104,9 @@
             <span class="nav-dot"></span> Warna &amp; Tema
           </button>
           <button type="button" class="nav-item" data-tab="settings">
-            <span class="nav-dot"></span> Settings &amp; Keamanan
+            <span class="nav-dot"></span> Backup &amp; Reset
           </button>
         </nav>
-
-        <div class="sidebar-footer">
-          <button type="button" class="btn btn-ghost btn-block" id="logoutBtn">
-            Keluar (Logout)
-          </button>
-        </div>
       </aside>
 
       <!-- Center Editor Panel -->
@@ -617,28 +578,11 @@
           </div>
         </div>
 
-        <!-- TAB: SETTINGS & SECURITY -->
+        <!-- TAB: BACKUP & RESET -->
         <div class="editor-panel" data-panel="settings">
           <div class="panel-header">
-            <h2>Settings, Backup &amp; Keamanan</h2>
-            <p>Ubah password admin, ekspor/impor konfigurasi JSON, atau reset edisi ke template awal.</p>
-          </div>
-
-          <div class="card">
-            <h3>Ganti Password Admin</h3>
-            <form id="changePasswordForm" class="form-grid-2">
-              <label class="field">
-                <span>Password Lama</span>
-                <input type="password" id="oldPassword" required />
-              </label>
-              <label class="field">
-                <span>Password Baru (min. 4 karakter)</span>
-                <input type="password" id="newPassword" minlength="4" required />
-              </label>
-              <div class="card-actions" style="grid-column: 1 / -1;">
-                <button type="submit" class="btn btn-primary">Perbarui Password</button>
-              </div>
-            </form>
+            <h2>Backup &amp; Reset Data</h2>
+            <p>Ekspor/impor konfigurasi JSON, atau reset edisi ke template awal Azzam &amp; Renra.</p>
           </div>
 
           <div class="card">

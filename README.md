@@ -12,8 +12,7 @@ python server.py
 
 Setelah server aktif:
 - **Majalah Publik:** `http://localhost:8080/`
-- **Admin Studio (Ganti Foto & Teks):** `http://localhost:8080/admin`
-  - Password default: `admin123` (bisa diubah di menu **Settings & Keamanan**)
+- **Admin Studio (Ganti Foto & Teks):** `http://localhost:8080/admin` (langsung masuk tanpa password)
 
 ## Fitur Utama
 - **16 Slide Editorial Interaktif** — Sampul majalah, amplop pink 3D flip card, kalender 22 November dengan animasi lingkaran merah, artikel 2 kolom, spread *Azzam & Renra*, marquee banner, kolase stiker yang bisa digeser (*drag & drop*), strip film 35mm, buku catatan *10 Things I Love About Us*, photo roll, hingga footer Paris.

@@ -150,68 +150,19 @@
   }
 
   /* ------------------------------------------------------------------------
-     Auth Flow
+     Direct Studio Boot (No Password Gate)
      ------------------------------------------------------------------------ */
-  async function checkAuth() {
+  async function bootStudio() {
     if (window.location.protocol === "file:") {
-      $("#loginError").textContent =
-        "Buka lewat http://localhost:8080/admin (jalankan: python server.py) agar fitur upload & simpan foto berjalan.";
-      showLogin();
+      showToast("Buka lewat http://localhost:8080/admin agar upload & simpan foto berjalan.");
       return;
     }
-
     try {
-      const { authenticated } = await api("/api/auth/status");
-      if (authenticated) {
-        showStudio();
-        await loadAllStudioData();
-      } else {
-        showLogin();
-      }
-    } catch {
-      showLogin();
-    }
-  }
-
-  function showLogin() {
-    $("#loginScreen").classList.remove("hidden");
-    $("#studioShell").classList.add("hidden");
-    $("#loginPassword").focus();
-  }
-
-  function showStudio() {
-    $("#loginScreen").classList.add("hidden");
-    $("#studioShell").classList.remove("hidden");
-  }
-
-  $("#loginForm").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const pw = $("#loginPassword").value;
-    const errEl = $("#loginError");
-    errEl.textContent = "";
-    try {
-      await api("/api/login", {
-        method: "POST",
-        body: JSON.stringify({ password: pw }),
-      });
-      $("#loginPassword").value = "";
-      showStudio();
       await loadAllStudioData();
-      showToast("Berhasil masuk ke Admin Studio!");
     } catch (err) {
-      errEl.textContent = err.message;
+      showToast(`Gagal memuat data dari server: ${err.message}`);
     }
-  });
-
-  $("#logoutBtn").addEventListener("click", async () => {
-    try {
-      await api("/api/logout", { method: "POST" });
-    } catch {
-      // ignore
-    }
-    showLogin();
-    showToast("Anda telah keluar.");
-  });
+  }
 
   /* ------------------------------------------------------------------------
      Load Editions, Media Gallery & Active Config
@@ -1055,26 +1006,8 @@
   });
 
   /* ------------------------------------------------------------------------
-     Settings: Password, Export, Import, Reset
+     Settings: Export, Import, Reset
      ------------------------------------------------------------------------ */
-  $("#changePasswordForm").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    try {
-      const res = await api("/api/auth/password", {
-        method: "POST",
-        body: JSON.stringify({
-          currentPassword: $("#oldPassword").value,
-          newPassword: $("#newPassword").value,
-        }),
-      });
-      $("#oldPassword").value = "";
-      $("#newPassword").value = "";
-      showToast(res.message || "Password berhasil diubah!");
-    } catch (err) {
-      showToast(`Gagal: ${err.message}`);
-    }
-  });
-
   $("#exportJsonBtn").addEventListener("click", () => {
     const blob = new Blob([JSON.stringify(config, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
@@ -1127,5 +1060,5 @@
   /* ------------------------------------------------------------------------
      Boot
      ------------------------------------------------------------------------ */
-  checkAuth();
+  bootStudio();
 })();
